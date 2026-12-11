@@ -1,0 +1,105 @@
+import 'package:dailycash/src/shared/utils/parse_utils.dart';
+
+enum TransactionDirection { income, expense }
+
+enum PaymentMethod { cash, transfer, pos, other }
+
+class TransactionModel {
+  const TransactionModel({
+    required this.id,
+    required this.direction,
+    required this.amount,
+    required this.category,
+    required this.paymentMethod,
+    required this.date,
+    required this.description,
+    required this.businessId,
+    this.contactId,
+    this.deletedAt,
+  });
+
+  factory TransactionModel.fromJson(Map<String, dynamic> json) =>
+      TransactionModel(
+        id: parseToString(json['id']),
+        direction: parseToString(json['direction']) == 'IN'
+            ? TransactionDirection.income
+            : TransactionDirection.expense,
+        amount: parseToInt(json['amount']),
+        category: parseToString(json['category']),
+        paymentMethod: _parsePaymentMethod(parseToString(json['paymentMethod'])),
+        date: parseToDateTimeOrNow(json['date']),
+        description: parseToString(json['description']),
+        businessId: parseToString(json['businessId']),
+        contactId: parseToStringOrNull(json['contactId']),
+        deletedAt: parseToDateTime(json['deletedAt']),
+      );
+
+  final String id;
+  final TransactionDirection direction;
+  final int amount;
+  final String category;
+  final PaymentMethod paymentMethod;
+  final DateTime date;
+  final String description;
+  final String businessId;
+  final String? contactId;
+  final DateTime? deletedAt;
+
+  bool get isIncome => direction == TransactionDirection.income;
+
+  static PaymentMethod _parsePaymentMethod(String value) => switch (value) {
+        'TRANSFER' => PaymentMethod.transfer,
+        'POS_MACHINE' => PaymentMethod.pos,
+        'OTHER' => PaymentMethod.other,
+        _ => PaymentMethod.cash,
+      };
+}
+
+class TransactionListResponse {
+  const TransactionListResponse({
+    required this.transactions,
+    required this.total,
+    required this.page,
+    required this.limit,
+  });
+
+  factory TransactionListResponse.fromJson(Map<String, dynamic> json) =>
+      TransactionListResponse(
+        transactions: parseToList(
+          json['data'] ?? json['transactions'] ?? [],
+          TransactionModel.fromJson,
+        ),
+        total: parseToInt(json['total']),
+        page: parseToInt(json['page'], fallback: 1),
+        limit: parseToInt(json['limit'], fallback: 20),
+      );
+
+  final List<TransactionModel> transactions;
+  final int total;
+  final int page;
+  final int limit;
+
+  bool get hasMore => transactions.length >= limit;
+}
+
+// ── Category constants ────────────────────────────────────────────────────────
+
+abstract final class TransactionCategories {
+  static const List<String> income = [
+    'Sales',
+    'Services',
+    'Transfer In',
+    'Loan Received',
+    'Other Income',
+  ];
+
+  static const List<String> expense = [
+    'Purchases',
+    'Salaries',
+    'Rent',
+    'Utilities',
+    'Transport',
+    'Loan Repayment',
+    'Other Expense',
+  ];
+}
