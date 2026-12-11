@@ -79,11 +79,9 @@ class _AddContactScreenState extends ConsumerState<AddContactScreen> {
                 hint: 'e.g. Emeka Okafor',
                 textInputAction: TextInputAction.next,
                 textCapitalization: TextCapitalization.words,
-                prefixIcon:
-                    const Icon(Icons.person_outline_rounded, size: 20),
-                validator: (v) => (v == null || v.trim().isEmpty)
-                    ? 'Name is required'
-                    : null,
+                prefixIcon: const Icon(Icons.person_outline_rounded, size: 20),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Name is required' : null,
               ),
               const SizedBox(height: 16),
               AppTextField(
@@ -101,8 +99,7 @@ class _AddContactScreenState extends ConsumerState<AddContactScreen> {
                 hint: 'name@example.com',
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
-                prefixIcon:
-                    const Icon(Icons.email_outlined, size: 20),
+                prefixIcon: const Icon(Icons.email_outlined, size: 20),
               ),
               const SizedBox(height: 16),
               AppTextField(

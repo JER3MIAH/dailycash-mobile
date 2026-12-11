@@ -4,8 +4,7 @@ import 'package:dailycash/src/features/analytics/data/models/analytics_models.da
 import 'package:dailycash/src/features/analytics/data/repositories/analytics_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final _analyticsDatasourceProvider =
-    Provider<AnalyticsRemoteDatasource>((ref) {
+final _analyticsDatasourceProvider = Provider<AnalyticsRemoteDatasource>((ref) {
   return AnalyticsRemoteDatasource(apiClient: ref.watch(apiClientProvider));
 });
 
@@ -29,11 +28,4 @@ final analyticsSummaryProvider =
 final analyticsChartProvider = FutureProvider.autoDispose
     .family<AnalyticsChartResponse, String>((ref, period) {
   return ref.read(analyticsRepositoryProvider).getChart(period: period);
-});
-
-final analyticsCategoriesProvider = FutureProvider.autoDispose
-    .family<AnalyticsCategoriesResponse, String>((ref, period) {
-  return ref
-      .read(analyticsRepositoryProvider)
-      .getCategories(period: period, direction: 'OUT');
 });

@@ -65,10 +65,7 @@ List<T> parseToList<T>(
 ) {
   if (value == null) return [];
   if (value is! List) return [];
-  return value
-      .whereType<Map<String, dynamic>>()
-      .map(fromJson)
-      .toList();
+  return value.whereType<Map<String, dynamic>>().map(fromJson).toList();
 }
 
 T? parseToObjectOrNull<T>(

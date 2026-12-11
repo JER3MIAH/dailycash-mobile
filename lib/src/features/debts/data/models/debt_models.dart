@@ -2,7 +2,7 @@ import 'package:dailycash/src/shared/utils/parse_utils.dart';
 
 enum DebtDirection { given, received }
 
-enum DebtStatus { pending, partial, paid, overdue }
+enum DebtStatus { pending, partial, paid, overdue, writtenOff }
 
 class DebtModel {
   const DebtModel({
@@ -53,11 +53,14 @@ class DebtModel {
   int get balance => amount - amountPaid;
   bool get isGiven => direction == DebtDirection.given;
   bool get isPaid => status == DebtStatus.paid;
+  bool get isWrittenOff => status == DebtStatus.writtenOff;
+  bool get isCleared => isPaid || isWrittenOff;
 
   static DebtStatus _parseStatus(String value) => switch (value) {
         'PARTIAL' => DebtStatus.partial,
         'PAID' => DebtStatus.paid,
         'OVERDUE' => DebtStatus.overdue,
+        'WRITTEN_OFF' => DebtStatus.writtenOff,
         _ => DebtStatus.pending,
       };
 }

@@ -17,10 +17,8 @@ class AnalyticsScreen extends ConsumerWidget {
     final period = ref.watch(analyticsPeriodProvider);
     final summaryAsync = ref.watch(analyticsSummaryProvider(period));
     final chartAsync = ref.watch(analyticsChartProvider(period));
-    final categoriesAsync = ref.watch(analyticsCategoriesProvider(period));
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text('Analytics', style: AppTextStyles.h4),
       ),
@@ -40,7 +38,8 @@ class AnalyticsScreen extends ConsumerWidget {
             // ── Summary cards ──────────────────────────────────────────
             summaryAsync.when(
               data: (s) => _SummaryRow(summary: s),
-              loading: () => const AppShimmerBox(width: double.infinity, height: 90),
+              loading: () =>
+                  const AppShimmerBox(width: double.infinity, height: 90),
               error: (e, _) => _ErrorTile(message: e.toString()),
             ),
             const SizedBox(height: 24),
@@ -52,19 +51,8 @@ class AnalyticsScreen extends ConsumerWidget {
               data: (c) => c.points.isEmpty
                   ? _EmptyChart()
                   : _BarChart(points: c.points),
-              loading: () => const AppShimmerBox(width: double.infinity, height: 200),
-              error: (e, _) => _ErrorTile(message: e.toString()),
-            ),
-            const SizedBox(height: 24),
-
-            // ── Category breakdown ─────────────────────────────────────
-            Text('Expense Breakdown', style: AppTextStyles.labelLg),
-            const SizedBox(height: 12),
-            categoriesAsync.when(
-              data: (c) => c.categories.isEmpty
-                  ? _EmptyCategories()
-                  : _CategoryList(categories: c.categories),
-              loading: () => const AppShimmerBox(width: double.infinity, height: 160),
+              loading: () =>
+                  const AppShimmerBox(width: double.infinity, height: 200),
               error: (e, _) => _ErrorTile(message: e.toString()),
             ),
             const SizedBox(height: 24),
@@ -99,22 +87,21 @@ class _PeriodSelector extends StatelessWidget {
             onTap: () => onChanged(value),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
                 color: selected
                     ? AppColors.primary
-                    : AppColors.surfaceVariant,
+                    : context.cs.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(100),
                 border: Border.all(
                   color:
-                      selected ? AppColors.primary : AppColors.border,
+                      selected ? AppColors.primary : context.cs.outlineVariant,
                 ),
               ),
               child: Text(
                 label,
                 style: AppTextStyles.labelMd.copyWith(
-                  color: selected ? Colors.white : AppColors.textSecondary,
+                  color: selected ? Colors.white : context.cs.onSurfaceVariant,
                 ),
               ),
             ),
@@ -267,49 +254,6 @@ class _BarChart extends StatelessWidget {
   }
 }
 
-class _CategoryList extends StatelessWidget {
-  const _CategoryList({required this.categories});
-
-  final List<CategoryBreakdown> categories;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: categories.map((c) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(c.category, style: AppTextStyles.labelMd),
-                  Text(
-                    FormatUtils.formatNaira(c.amount),
-                    style: AppTextStyles.labelMd.copyWith(
-                      color: AppColors.expense,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(100),
-                child: LinearProgressIndicator(
-                  value: c.percentage / 100,
-                  minHeight: 6,
-                  backgroundColor: AppColors.border,
-                  color: AppColors.expense,
-                ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
 class _EmptyChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -317,30 +261,13 @@ class _EmptyChart extends StatelessWidget {
       height: 200,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.cs.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         'No data for this period',
-        style: AppTextStyles.bodyMd.copyWith(color: AppColors.textSecondary),
-      ),
-    );
-  }
-}
-
-class _EmptyCategories extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 80,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        'No expense data for this period',
-        style: AppTextStyles.bodyMd.copyWith(color: AppColors.textSecondary),
+        style:
+            AppTextStyles.bodyMd.copyWith(color: context.cs.onSurfaceVariant),
       ),
     );
   }
@@ -357,8 +284,7 @@ class _ErrorTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Text(
         message,
-        style:
-            AppTextStyles.caption.copyWith(color: AppColors.error),
+        style: AppTextStyles.caption.copyWith(color: AppColors.error),
       ),
     );
   }

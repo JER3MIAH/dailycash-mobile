@@ -105,16 +105,21 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
                       color: color.withAlpha(25),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.person_outline_rounded,
-                        color: color, size: 22,),
+                    child: Icon(
+                      Icons.person_outline_rounded,
+                      color: color,
+                      size: 22,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(debt.contactName,
-                            style: AppTextStyles.labelLg,),
+                        Text(
+                          debt.contactName,
+                          style: AppTextStyles.labelLg,
+                        ),
                         Text(
                           isGiven ? 'Owes you' : 'You owe',
                           style: AppTextStyles.caption,
@@ -128,7 +133,7 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
                       Text(
                         FormatUtils.formatNaira(debt.amount),
                         style: AppTextStyles.amountSm.copyWith(
-                          color: AppColors.textSecondary,
+                          color: context.cs.onSurfaceVariant,
                           decoration: TextDecoration.lineThrough,
                         ),
                       ),
@@ -170,10 +175,11 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
                   (debt.balance / 100).toStringAsFixed(2),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12, vertical: 8,
+                  horizontal: 12,
+                  vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryContainer,
+                  color: context.cs.primaryContainer,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(

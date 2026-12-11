@@ -20,7 +20,6 @@ class MoreScreen extends ConsumerWidget {
     final user = authState.user;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text('More', style: AppTextStyles.h4),
       ),
@@ -33,7 +32,7 @@ class MoreScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.base),
               decoration: BoxDecoration(
-                color: AppColors.primaryContainer,
+                color: context.cs.primaryContainer,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Row(
@@ -43,8 +42,8 @@ class MoreScreen extends ConsumerWidget {
                     backgroundColor: AppColors.primary,
                     child: Text(
                       user != null ? FormatUtils.initials(user.name) : '?',
-                      style: AppTextStyles.labelLg
-                          .copyWith(color: Colors.white),
+                      style:
+                          AppTextStyles.labelLg.copyWith(color: Colors.white),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -66,9 +65,9 @@ class MoreScreen extends ConsumerWidget {
                   IconButton(
                     onPressed: () =>
                         unawaited(context.push(AppRoutes.settings)),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.settings_outlined,
-                      color: AppColors.textSecondary,
+                      color: context.cs.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -153,7 +152,7 @@ class _SectionHeader extends StatelessWidget {
       child: Text(
         label.toUpperCase(),
         style: AppTextStyles.caption.copyWith(
-          color: AppColors.textSecondary,
+          color: context.cs.onSurfaceVariant,
           letterSpacing: 1,
         ),
       ),
@@ -176,7 +175,7 @@ class _MenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final itemColor = color ?? AppColors.textPrimary;
+    final itemColor = color ?? context.cs.onSurface;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Container(
@@ -188,11 +187,12 @@ class _MenuItem extends StatelessWidget {
         ),
         child: Icon(icon, size: 18, color: itemColor),
       ),
-      title: Text(label, style: AppTextStyles.bodyMd.copyWith(color: itemColor)),
+      title:
+          Text(label, style: AppTextStyles.bodyMd.copyWith(color: itemColor)),
       trailing: color == null
-          ? const Icon(
+          ? Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.textSecondary,
+              color: context.cs.onSurfaceVariant,
               size: 20,
             )
           : null,

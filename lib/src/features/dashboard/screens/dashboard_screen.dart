@@ -5,6 +5,8 @@ import 'package:dailycash/src/core/navigation/app_routes.dart';
 import 'package:dailycash/src/core/providers/auth_provider.dart';
 import 'package:dailycash/src/features/dashboard/data/models/dashboard_models.dart';
 import 'package:dailycash/src/features/dashboard/data/providers/dashboard_providers.dart';
+import 'package:dailycash/src/features/transactions/data/models/transaction_models.dart';
+import 'package:dailycash/src/features/transactions/widgets/transaction_detail_sheet.dart';
 import 'package:dailycash/src/shared/utils/format_utils.dart';
 import 'package:dailycash/src/shared/widgets/app_card.dart';
 import 'package:dailycash/src/shared/widgets/app_empty_state.dart';
@@ -22,7 +24,6 @@ class DashboardScreen extends ConsumerWidget {
     final summaryAsync = ref.watch(dashboardProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       body: SafeArea(
         child: RefreshIndicator(
           color: AppColors.primary,
@@ -33,8 +34,10 @@ class DashboardScreen extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.base, AppSpacing.base,
-                    AppSpacing.base, 0,
+                    AppSpacing.base,
+                    AppSpacing.base,
+                    AppSpacing.base,
+                    0,
                   ),
                   child: Row(
                     children: [
@@ -45,7 +48,7 @@ class DashboardScreen extends ConsumerWidget {
                             Text(
                               _greeting(),
                               style: AppTextStyles.bodyMd.copyWith(
-                                color: AppColors.textSecondary,
+                                color: context.cs.onSurfaceVariant,
                               ),
                             ),
                             Text(
@@ -58,7 +61,7 @@ class DashboardScreen extends ConsumerWidget {
                       IconButton(
                         icon: const Icon(Icons.notifications_outlined),
                         onPressed: () {},
-                        color: AppColors.textSecondary,
+                        color: context.cs.onSurfaceVariant,
                       ),
                     ],
                   ),
@@ -81,19 +84,23 @@ class DashboardScreen extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.base, AppSpacing.base,
-                    AppSpacing.base, 0,
+                    AppSpacing.base,
+                    AppSpacing.base,
+                    AppSpacing.base,
+                    0,
                   ),
                   child: _QuickActions(),
                 ),
               ),
 
-              // ── Recent transactions ───────────────────────────────────
+              // ── Recent transactions header ─────────────────────────────
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.base, AppSpacing.xl,
-                    AppSpacing.base, AppSpacing.sm,
+                    AppSpacing.base,
+                    AppSpacing.xl,
+                    AppSpacing.base,
+                    AppSpacing.sm,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -112,6 +119,7 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
 
+              // ── Recent transactions list ───────────────────────────────
               summaryAsync.when(
                 data: (summary) => summary.recentTransactions.isEmpty
                     ? const SliverToBoxAdapter(
@@ -159,7 +167,7 @@ class DashboardScreen extends ConsumerWidget {
                       child: Text(
                         e.toString(),
                         style: AppTextStyles.bodyMd.copyWith(
-                          color: AppColors.textSecondary,
+                          color: context.cs.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -173,6 +181,7 @@ class DashboardScreen extends ConsumerWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'dashboard_fab',
         onPressed: () => context.push(AppRoutes.addTransaction),
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add_rounded, color: Colors.white),
@@ -323,13 +332,15 @@ class _QuickActions extends StatelessWidget {
                 icon: Icons.add_circle_outline_rounded,
                 label: 'Add\nIncome',
                 color: AppColors.income,
-                onTap: () => context.push(AppRoutes.addTransaction),
+                onTap: () =>
+                    context.push(AppRoutes.addTransaction, extra: 'IN'),
               ),
               _QuickAction(
                 icon: Icons.remove_circle_outline_rounded,
                 label: 'Add\nExpense',
                 color: AppColors.expense,
-                onTap: () => context.push(AppRoutes.addTransaction),
+                onTap: () =>
+                    context.push(AppRoutes.addTransaction, extra: 'OUT'),
               ),
               _QuickAction(
                 icon: Icons.person_add_alt_1_outlined,
@@ -387,7 +398,6 @@ class _QuickAction extends StatelessWidget {
               Text(
                 label,
                 style: AppTextStyles.caption.copyWith(
-                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w500,
                 ),
                 textAlign: TextAlign.center,
@@ -400,16 +410,35 @@ class _QuickAction extends StatelessWidget {
   }
 }
 
-class _TransactionTile extends StatelessWidget {
+class _TransactionTile extends ConsumerWidget {
   const _TransactionTile({required this.item});
 
   final RecentTransactionItem item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isIncome = item.isIncome;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      onTap: () => showTransactionDetailSheet(
+        context,
+        ref,
+        editData: TransactionEditData(
+          id: item.id,
+          direction: item.direction,
+          amount: item.amount,
+          charge: item.charge,
+          category: item.category,
+          description: item.description,
+          paymentMethod: item.paymentMethod,
+          date: item.date,
+        ),
+        isIncome: isIncome,
+        amount: item.amount,
+        charge: item.charge,
+        createdAt: item.createdAt,
+        onMutated: () => ref.invalidate(dashboardProvider),
+      ),
       leading: Container(
         width: 40,
         height: 40,
@@ -420,22 +449,18 @@ class _TransactionTile extends StatelessWidget {
           shape: BoxShape.circle,
         ),
         child: Icon(
-          isIncome
-              ? Icons.arrow_downward_rounded
-              : Icons.arrow_upward_rounded,
+          isIncome ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded,
           color: isIncome ? AppColors.income : AppColors.expense,
           size: 18,
         ),
       ),
-      title: Text(
-        item.category,
-        style: AppTextStyles.labelLg,
-      ),
+      title: Text(item.category, style: AppTextStyles.labelLg),
       subtitle: Text(
         item.description.isNotEmpty
             ? item.description
             : FormatUtils.formatRelativeDate(item.date),
-        style: AppTextStyles.caption,
+        style:
+            AppTextStyles.caption.copyWith(color: context.cs.onSurfaceVariant),
       ),
       trailing: Text(
         '${isIncome ? '+' : '-'}${FormatUtils.formatNaira(item.amount)}',

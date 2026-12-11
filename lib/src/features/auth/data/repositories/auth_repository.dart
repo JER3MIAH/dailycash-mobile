@@ -97,6 +97,34 @@ class AuthRepository {
     }
   }
 
+  Future<UserModel> updateProfile({required String name}) async {
+    try {
+      return await remoteDatasource.updateProfile(name: name);
+    } on AppException {
+      rethrow;
+    } catch (e) {
+      throw AppException(message: e.toString());
+    }
+  }
+
+  Future<BusinessModel> updateBusiness({
+    required String id,
+    required String name,
+    required String type,
+  }) async {
+    try {
+      return await remoteDatasource.updateBusiness(
+        id: id,
+        name: name,
+        type: type,
+      );
+    } on AppException {
+      rethrow;
+    } catch (e) {
+      throw AppException(message: e.toString());
+    }
+  }
+
   Future<BusinessModel> createBusiness(CreateBusinessRequest request) async {
     try {
       final business = await remoteDatasource.createBusiness(request);

@@ -11,6 +11,7 @@ import 'package:dailycash/src/features/shell/shell_screen.dart';
 import 'package:dailycash/src/features/dashboard/screens/dashboard_screen.dart';
 import 'package:dailycash/src/features/transactions/screens/transactions_screen.dart';
 import 'package:dailycash/src/features/transactions/screens/add_transaction_screen.dart';
+import 'package:dailycash/src/features/transactions/data/models/transaction_models.dart';
 import 'package:dailycash/src/features/debts/screens/debts_screen.dart';
 import 'package:dailycash/src/features/debts/screens/add_debt_screen.dart';
 import 'package:dailycash/src/features/analytics/screens/analytics_screen.dart';
@@ -118,7 +119,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'add',
-                    builder: (_, __) => const AddTransactionScreen(),
+                    builder: (_, state) {
+                      final extra = state.extra;
+                      if (extra is TransactionEditData) {
+                        return AddTransactionScreen(editData: extra);
+                      }
+                      return AddTransactionScreen(
+                        initialDirection: extra as String?,
+                      );
+                    },
                   ),
                 ],
               ),

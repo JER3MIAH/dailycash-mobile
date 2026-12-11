@@ -69,12 +69,24 @@ class TransactionMutationNotifier extends Notifier<AsyncValue<void>> {
     }
   }
 
-  Future<bool> delete(String id) async {
+  Future<bool> update(String id, UpdateTransactionRequest request) async {
     state = const AsyncValue.loading();
     try {
       await ref
           .read(transactionsRepositoryProvider)
-          .deleteTransaction(id);
+          .updateTransaction(id, request);
+      state = const AsyncValue.data(null);
+      return true;
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+      return false;
+    }
+  }
+
+  Future<bool> delete(String id) async {
+    state = const AsyncValue.loading();
+    try {
+      await ref.read(transactionsRepositoryProvider).deleteTransaction(id);
       state = const AsyncValue.data(null);
       return true;
     } catch (e, st) {

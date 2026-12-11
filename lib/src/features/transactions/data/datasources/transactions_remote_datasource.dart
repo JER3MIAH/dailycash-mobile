@@ -23,8 +23,7 @@ class TransactionsRemoteDatasource {
           'limit': limit,
           if (direction != null) 'direction': direction,
           if (category != null) 'category': category,
-          if (startDate != null)
-            'startDate': startDate.toIso8601String(),
+          if (startDate != null) 'startDate': startDate.toIso8601String(),
           if (endDate != null) 'endDate': endDate.toIso8601String(),
         },
         parser: (json) =>

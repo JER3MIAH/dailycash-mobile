@@ -44,7 +44,6 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
     final contactsAsync = ref.watch(contactsProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text('Contacts', style: AppTextStyles.h4),
         leading: const BackButton(),
@@ -54,7 +53,10 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
           // ── Search bar ─────────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.base, AppSpacing.sm, AppSpacing.base, AppSpacing.sm,
+              AppSpacing.base,
+              AppSpacing.sm,
+              AppSpacing.base,
+              AppSpacing.sm,
             ),
             child: TextField(
               controller: _searchController,
@@ -62,11 +64,11 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
               decoration: InputDecoration(
                 hintText: 'Search contacts…',
                 hintStyle: AppTextStyles.bodyMd.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.cs.onSurfaceVariant,
                 ),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: AppColors.textSecondary,
+                  color: context.cs.onSurfaceVariant,
                   size: 20,
                 ),
                 suffixIcon: _searchController.text.isNotEmpty
@@ -74,22 +76,21 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
                         icon: const Icon(Icons.clear_rounded, size: 18),
                         onPressed: () {
                           _searchController.clear();
-                          ref
-                              .read(contactSearchQueryProvider.notifier)
-                              .state = '';
+                          ref.read(contactSearchQueryProvider.notifier).state =
+                              '';
                         },
                       )
                     : null,
                 filled: true,
-                fillColor: AppColors.surfaceVariant,
+                fillColor: context.cs.surfaceContainerHighest,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.cs.outlineVariant),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.border),
+                  borderSide: BorderSide(color: context.cs.outlineVariant),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -137,6 +138,7 @@ class _ContactsScreenState extends ConsumerState<ContactsScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'contacts_fab',
         onPressed: () => unawaited(context.push(AppRoutes.addContact)),
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.person_add_rounded, color: Colors.white),
@@ -211,7 +213,7 @@ class _ContactTile extends StatelessWidget {
         ),
         leading: CircleAvatar(
           radius: 20,
-          backgroundColor: AppColors.primaryContainer,
+          backgroundColor: context.cs.primaryContainer,
           child: Text(
             initials,
             style: AppTextStyles.labelMd.copyWith(color: AppColors.primary),
@@ -222,9 +224,9 @@ class _ContactTile extends StatelessWidget {
           contact.phone ?? contact.email ?? 'No contact info',
           style: AppTextStyles.caption,
         ),
-        trailing: const Icon(
+        trailing: Icon(
           Icons.chevron_right_rounded,
-          color: AppColors.textSecondary,
+          color: context.cs.onSurfaceVariant,
         ),
       ),
     );

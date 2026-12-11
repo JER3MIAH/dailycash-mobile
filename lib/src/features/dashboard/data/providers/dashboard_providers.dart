@@ -4,8 +4,7 @@ import 'package:dailycash/src/features/dashboard/data/models/dashboard_models.da
 import 'package:dailycash/src/features/dashboard/data/repositories/dashboard_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final _dashboardDatasourceProvider =
-    Provider<DashboardRemoteDatasource>((ref) {
+final _dashboardDatasourceProvider = Provider<DashboardRemoteDatasource>((ref) {
   return DashboardRemoteDatasource(apiClient: ref.watch(apiClientProvider));
 });
 

@@ -18,7 +18,7 @@ class AppException implements Exception {
 
         return switch (statusCode) {
           400 => BadRequestException(serverMessage ?? 'Bad request'),
-          401 => const UnauthorizedException(),
+          401 => UnauthorizedException(serverMessage),
           403 => const ForbiddenException(),
           404 => NotFoundException(serverMessage ?? 'Resource not found'),
           409 => ConflictException(serverMessage ?? 'Conflict'),
@@ -52,9 +52,9 @@ class AppException implements Exception {
 
   static String? _extractMessage(dynamic data) {
     if (data is Map<String, dynamic>) {
-      return (data['message'] as String?)
-          ?? (data['error'] as String?)
-          ?? (data['detail'] as String?);
+      return (data['message'] as String?) ??
+          (data['error'] as String?) ??
+          (data['detail'] as String?);
     }
     return null;
   }
@@ -74,9 +74,9 @@ class TimeoutException extends AppException {
 }
 
 class UnauthorizedException extends AppException {
-  const UnauthorizedException()
+  const UnauthorizedException([String? message])
       : super(
-          message: 'Session expired. Please log in again.',
+          message: message ?? 'Session expired. Please log in again.',
           statusCode: 401,
         );
 }

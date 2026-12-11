@@ -51,7 +51,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 : _referralController.text.trim(),
           );
       if (mounted) {
-        unawaited(context.push(AppRoutes.verifyOtp, extra: _emailController.text.trim().toLowerCase()));
+        unawaited(context.push(AppRoutes.verifyOtp,
+            extra: _emailController.text.trim().toLowerCase()));
       }
     } catch (e) {
       if (mounted) AppSnackbar.error(context, e.toString());
@@ -71,7 +72,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
-            AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xl,
+            AppSpacing.xl,
+            0,
+            AppSpacing.xl,
+            AppSpacing.xl,
           ),
           child: Form(
             key: _formKey,
@@ -83,7 +87,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 Text(
                   'Start managing your business finances',
                   style: AppTextStyles.bodyLg
-                      .copyWith(color: AppColors.textSecondary),
+                      .copyWith(color: context.cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 36),
                 AppTextField(
@@ -92,7 +96,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   hint: 'John Doe',
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
-                  prefixIcon: const Icon(Icons.person_outline_rounded, size: 20),
+                  prefixIcon:
+                      const Icon(Icons.person_outline_rounded, size: 20),
                   validator: Validators.fullName,
                 ),
                 AppSpacing.gapBase,
@@ -119,7 +124,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
                       size: 20,
-                      color: AppColors.textSecondary,
+                      color: context.cs.onSurfaceVariant,
                     ),
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
@@ -148,7 +153,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     Text(
                       'Already have an account? ',
                       style: AppTextStyles.bodyMd
-                          .copyWith(color: AppColors.textSecondary),
+                          .copyWith(color: context.cs.onSurfaceVariant),
                     ),
                     GestureDetector(
                       onTap: () => context.pop(),

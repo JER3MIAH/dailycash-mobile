@@ -12,7 +12,8 @@ abstract final class AppSpacing {
 
   // ── Page padding ──────────────────────────────────────────────────────────
   static const EdgeInsets pagePadding = EdgeInsets.symmetric(horizontal: base);
-  static const EdgeInsets pageHorizontal = EdgeInsets.symmetric(horizontal: base);
+  static const EdgeInsets pageHorizontal =
+      EdgeInsets.symmetric(horizontal: base);
   static const EdgeInsets pagePaddingAll = EdgeInsets.all(base);
 
   // ── Card padding ──────────────────────────────────────────────────────────

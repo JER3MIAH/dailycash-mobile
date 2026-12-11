@@ -33,3 +33,21 @@ class RecordRepaymentRequest {
 
   Map<String, dynamic> toJson() => {'amount': amount};
 }
+
+class UpdateDebtRequest {
+  const UpdateDebtRequest({
+    required this.contactName,
+    this.description,
+    this.dueDate,
+  });
+
+  final String contactName;
+  final String? description;
+  final DateTime? dueDate;
+
+  Map<String, dynamic> toJson() => {
+        'contactName': contactName,
+        if (description != null) 'description': description,
+        if (dueDate != null) 'dueDate': dueDate!.toIso8601String(),
+      };
+}

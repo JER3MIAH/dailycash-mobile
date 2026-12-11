@@ -1,5 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+// Convenience extension — use context.cs.* for all adaptive/surface colors.
+extension BuildContextColorX on BuildContext {
+  ColorScheme get cs => Theme.of(this).colorScheme;
+  bool get isDark => Theme.of(this).brightness == Brightness.dark;
+}
+
 abstract final class AppColors {
   // ── Brand ─────────────────────────────────────────────────────────────────
   static const Color primary = Color(0xFF1A6B4A);
@@ -9,9 +15,9 @@ abstract final class AppColors {
   static const Color primaryContainer = Color(0xFFE8F5EE);
 
   // ── Semantic — financial ───────────────────────────────────────────────────
-  static const Color income = Color(0xFF059669);    // cash in
-  static const Color expense = Color(0xFFDC2626);   // cash out
-  static const Color debt = Color(0xFFF59E0B);      // outstanding debt
+  static const Color income = Color(0xFF059669); // cash in
+  static const Color expense = Color(0xFFDC2626); // cash out
+  static const Color debt = Color(0xFFF59E0B); // outstanding debt
   static const Color debtCleared = Color(0xFF6B7280);
 
   // ── Accent ────────────────────────────────────────────────────────────────

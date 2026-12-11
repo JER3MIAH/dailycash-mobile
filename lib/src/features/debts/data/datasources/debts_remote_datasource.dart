@@ -39,6 +39,18 @@ class DebtsRemoteDatasource {
         parser: (json) => DebtModel.fromJson(json as Map<String, dynamic>),
       );
 
+  Future<DebtModel> updateDebt(String id, UpdateDebtRequest request) =>
+      apiClient.put<DebtModel>(
+        ApiEndpoints.debtById(id),
+        data: request.toJson(),
+        parser: (json) => DebtModel.fromJson(json as Map<String, dynamic>),
+      );
+
+  Future<DebtModel> writeOff(String id) => apiClient.patch<DebtModel>(
+        '${ApiEndpoints.debtById(id)}/write-off',
+        parser: (json) => DebtModel.fromJson(json as Map<String, dynamic>),
+      );
+
   Future<void> deleteDebt(String id) =>
       apiClient.delete(ApiEndpoints.debtById(id));
 }

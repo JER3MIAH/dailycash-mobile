@@ -5,8 +5,7 @@ import 'package:dailycash/src/features/contacts/data/models/contact_requests.dar
 import 'package:dailycash/src/features/contacts/data/repositories/contacts_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final _contactsDatasourceProvider =
-    Provider<ContactsRemoteDatasource>((ref) {
+final _contactsDatasourceProvider = Provider<ContactsRemoteDatasource>((ref) {
   return ContactsRemoteDatasource(apiClient: ref.watch(apiClientProvider));
 });
 

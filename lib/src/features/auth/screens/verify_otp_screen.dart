@@ -92,11 +92,11 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
     final defaultPinTheme = PinTheme(
       width: 56,
       height: 60,
-      textStyle: AppTextStyles.h2.copyWith(color: AppColors.textPrimary),
+      textStyle: AppTextStyles.h2.copyWith(color: context.cs.onSurface),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.cs.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.cs.outlineVariant),
       ),
     );
 
@@ -117,13 +117,13 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
               RichText(
                 text: TextSpan(
                   style: AppTextStyles.bodyLg
-                      .copyWith(color: AppColors.textSecondary),
+                      .copyWith(color: context.cs.onSurfaceVariant),
                   children: [
                     const TextSpan(text: 'We sent a 6-digit code to\n'),
                     TextSpan(
                       text: widget.email,
                       style: AppTextStyles.labelLg
-                          .copyWith(color: AppColors.textPrimary),
+                          .copyWith(color: context.cs.onSurface),
                     ),
                   ],
                 ),
@@ -158,7 +158,7 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
                     ? Text(
                         'Resend code in ${_resendCooldown}s',
                         style: AppTextStyles.bodyMd
-                            .copyWith(color: AppColors.textSecondary),
+                            .copyWith(color: context.cs.onSurfaceVariant),
                       )
                     : _isResending
                         ? const SizedBox(

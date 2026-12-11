@@ -82,7 +82,7 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
                 Text(
                   'Tell us about your business to get started',
                   style: AppTextStyles.bodyLg
-                      .copyWith(color: AppColors.textSecondary),
+                      .copyWith(color: context.cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 36),
                 AppTextField(
@@ -91,8 +91,7 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
                   hint: 'e.g. Adaeze Boutique',
                   textCapitalization: TextCapitalization.words,
                   textInputAction: TextInputAction.next,
-                  prefixIcon:
-                      const Icon(Icons.business_outlined, size: 20),
+                  prefixIcon: const Icon(Icons.business_outlined, size: 20),
                   validator: Validators.businessName,
                 ),
                 const SizedBox(height: 24),
@@ -113,13 +112,13 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
                         duration: const Duration(milliseconds: 150),
                         decoration: BoxDecoration(
                           color: selected
-                              ? AppColors.primaryContainer
-                              : AppColors.surfaceVariant,
+                              ? context.cs.primaryContainer
+                              : context.cs.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: selected
                                 ? AppColors.primary
-                                : AppColors.border,
+                                : context.cs.outlineVariant,
                             width: selected ? 2 : 1,
                           ),
                         ),
@@ -130,7 +129,7 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
                               t.icon,
                               color: selected
                                   ? AppColors.primary
-                                  : AppColors.textSecondary,
+                                  : context.cs.onSurfaceVariant,
                               size: 26,
                             ),
                             const SizedBox(height: 6),
@@ -139,7 +138,7 @@ class _BusinessSetupScreenState extends ConsumerState<BusinessSetupScreen> {
                               style: AppTextStyles.labelMd.copyWith(
                                 color: selected
                                     ? AppColors.primary
-                                    : AppColors.textPrimary,
+                                    : context.cs.onSurface,
                               ),
                               textAlign: TextAlign.center,
                             ),

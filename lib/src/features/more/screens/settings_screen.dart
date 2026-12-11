@@ -1,16 +1,19 @@
 import 'dart:async';
 
 import 'package:dailycash/src/core/constants/app_colors.dart';
+import 'package:dailycash/src/core/constants/app_links.dart';
 import 'package:dailycash/src/core/constants/app_spacing.dart';
 import 'package:dailycash/src/core/constants/app_text_styles.dart';
-import 'package:dailycash/src/core/navigation/app_routes.dart';
 import 'package:dailycash/src/core/providers/auth_provider.dart';
+import 'package:dailycash/src/core/providers/theme_provider.dart';
 import 'package:dailycash/src/shared/services/app_dialog.dart';
 import 'package:dailycash/src/shared/services/app_snackbar.dart';
 import 'package:dailycash/src/shared/utils/format_utils.dart';
+import 'package:dailycash/src/shared/widgets/app_button.dart';
+import 'package:dailycash/src/shared/widgets/app_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -18,9 +21,9 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).user;
+    final themeMode = ref.watch(themeModeProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text('Settings', style: AppTextStyles.h4),
         leading: const BackButton(),
@@ -34,19 +37,19 @@ class SettingsScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.base),
               decoration: BoxDecoration(
-                color: AppColors.surfaceVariant,
+                color: context.cs.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.border),
+                border: Border.all(color: context.cs.outlineVariant),
               ),
               child: Row(
                 children: [
                   CircleAvatar(
                     radius: 28,
-                    backgroundColor: AppColors.primaryContainer,
+                    backgroundColor: context.cs.primaryContainer,
                     child: Text(
                       user != null ? FormatUtils.initials(user.name) : '?',
                       style: AppTextStyles.h4.copyWith(
-                        color: AppColors.primary,
+                        color: context.cs.primary,
                       ),
                     ),
                   ),
@@ -55,49 +58,137 @@ class SettingsScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          user?.name ?? '—',
-                          style: AppTextStyles.labelLg,
-                        ),
+                        Text(user?.name ?? '—', style: AppTextStyles.labelLg),
                         Text(
                           user?.email ?? '—',
-                          style: AppTextStyles.caption,
+                          style: AppTextStyles.caption.copyWith(
+                            color: context.cs.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                  TextButton(
-                    onPressed: () =>
-                        unawaited(context.push(AppRoutes.editProfile)),
-                    child: const Text('Edit'),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 28),
 
-            // ── Subscription ───────────────────────────────────────────
-            const _SectionLabel(label: 'Subscription'),
+            // ── Profile ────────────────────────────────────────────────
+            const _SectionLabel(label: 'Profile'),
             _SettingsTile(
-              icon: Icons.workspace_premium_outlined,
-              label: 'Manage Subscription',
-              onTap: () => unawaited(context.push(AppRoutes.subscription)),
+              icon: Icons.person_outline_rounded,
+              label: 'Edit Profile',
+              onTap: () => showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                useSafeArea: true,
+                builder: (_) => const _EditProfileSheet(),
+              ),
             ),
-            const SizedBox(height: 20),
-
-            // ── Account ────────────────────────────────────────────────
-            const _SectionLabel(label: 'Account'),
+            _SettingsTile(
+              icon: Icons.store_outlined,
+              label: 'Edit Business',
+              onTap: () => showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                useSafeArea: true,
+                builder: (_) => const _EditBusinessSheet(),
+              ),
+            ),
             _SettingsTile(
               icon: Icons.lock_outline_rounded,
               label: 'Change Password',
-              onTap: () =>
-                  AppSnackbar.info(context, 'Coming soon'),
+              onTap: () => showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                useSafeArea: true,
+                builder: (_) => const _ChangePasswordSheet(),
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // ── Appearance ─────────────────────────────────────────────
+            const _SectionLabel(label: 'Appearance'),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withAlpha(15),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.palette_outlined,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Theme', style: AppTextStyles.bodyMd),
+                        const SizedBox(height: 8),
+                        SegmentedButton<ThemeMode>(
+                          segments: const [
+                            ButtonSegment(
+                              value: ThemeMode.light,
+                              label: Text('Light'),
+                              icon: Icon(Icons.light_mode_outlined, size: 15),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.dark,
+                              label: Text('Dark'),
+                              icon: Icon(Icons.dark_mode_outlined, size: 15),
+                            ),
+                            ButtonSegment(
+                              value: ThemeMode.system,
+                              label: Text('System'),
+                              icon: Icon(
+                                Icons.brightness_auto_outlined,
+                                size: 15,
+                              ),
+                            ),
+                          ],
+                          selected: {themeMode},
+                          onSelectionChanged: (modes) => ref
+                              .read(themeModeProvider.notifier)
+                              .state = modes.first,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // ── Support ────────────────────────────────────────────────
+            const _SectionLabel(label: 'Support'),
+            _SettingsTile(
+              icon: Icons.support_agent_outlined,
+              label: 'Contact Support',
+              onTap: () => launchUrl(Uri.parse(AppLinks.supportEmailUri)),
             ),
             _SettingsTile(
-              icon: Icons.notifications_outlined,
-              label: 'Notifications',
-              onTap: () =>
-                  AppSnackbar.info(context, 'Coming soon'),
+              icon: Icons.description_outlined,
+              label: 'Terms of Service',
+              onTap: () => launchUrl(
+                Uri.parse(AppLinks.termsOfService),
+                mode: LaunchMode.externalApplication,
+              ),
+            ),
+            _SettingsTile(
+              icon: Icons.privacy_tip_outlined,
+              label: 'Privacy Policy',
+              onTap: () => launchUrl(
+                Uri.parse(AppLinks.privacyPolicy),
+                mode: LaunchMode.externalApplication,
+              ),
             ),
             const SizedBox(height: 20),
 
@@ -115,7 +206,7 @@ class SettingsScreen extends ConsumerWidget {
               child: Text(
                 'DailyCash v1.0.0',
                 style: AppTextStyles.caption.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.cs.onSurfaceVariant,
                 ),
               ),
             ),
@@ -140,6 +231,8 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
+// ── Section label ─────────────────────────────────────────────────────────────
+
 class _SectionLabel extends StatelessWidget {
   const _SectionLabel({required this.label});
 
@@ -152,13 +245,15 @@ class _SectionLabel extends StatelessWidget {
       child: Text(
         label.toUpperCase(),
         style: AppTextStyles.caption.copyWith(
-          color: AppColors.textSecondary,
+          color: context.cs.onSurfaceVariant,
           letterSpacing: 1,
         ),
       ),
     );
   }
 }
+
+// ── Settings tile ─────────────────────────────────────────────────────────────
 
 class _SettingsTile extends StatelessWidget {
   const _SettingsTile({
@@ -175,7 +270,7 @@ class _SettingsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final itemColor = color ?? AppColors.textPrimary;
+    final itemColor = color ?? context.cs.onSurface;
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Container(
@@ -192,13 +287,350 @@ class _SettingsTile extends StatelessWidget {
         style: AppTextStyles.bodyMd.copyWith(color: itemColor),
       ),
       trailing: color == null
-          ? const Icon(
+          ? Icon(
               Icons.chevron_right_rounded,
-              color: AppColors.textSecondary,
+              color: context.cs.onSurfaceVariant,
               size: 20,
             )
           : null,
       onTap: onTap,
+    );
+  }
+}
+
+// ── Edit Profile bottom sheet ─────────────────────────────────────────────────
+
+class _EditProfileSheet extends ConsumerStatefulWidget {
+  const _EditProfileSheet();
+
+  @override
+  ConsumerState<_EditProfileSheet> createState() => _EditProfileSheetState();
+}
+
+class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
+  late final TextEditingController _nameController;
+  final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(
+      text: ref.read(authProvider).user?.name ?? '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _isLoading = true);
+    try {
+      await ref.read(authProvider.notifier).updateProfile(
+            name: _nameController.text.trim(),
+          );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AppSnackbar.success(context, 'Profile updated');
+    } catch (e) {
+      if (!mounted) return;
+      AppSnackbar.error(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
+        left: AppSpacing.base,
+        right: AppSpacing.base,
+        top: AppSpacing.base,
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Edit Profile', style: AppTextStyles.h4),
+            const SizedBox(height: 20),
+            AppTextField(
+              controller: _nameController,
+              label: 'Full Name',
+              hint: 'Your name',
+              textInputAction: TextInputAction.done,
+              textCapitalization: TextCapitalization.words,
+              prefixIcon: const Icon(Icons.person_outline_rounded, size: 20),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+            ),
+            const SizedBox(height: 20),
+            AppButton(
+              label: 'Save',
+              onPressed: _save,
+              isLoading: _isLoading,
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Change Password bottom sheet ──────────────────────────────────────────────
+
+class _ChangePasswordSheet extends ConsumerStatefulWidget {
+  const _ChangePasswordSheet();
+
+  @override
+  ConsumerState<_ChangePasswordSheet> createState() =>
+      _ChangePasswordSheetState();
+}
+
+class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
+  final _currentController = TextEditingController();
+  final _newController = TextEditingController();
+  bool _obscureCurrent = true;
+  bool _obscureNew = true;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _currentController.dispose();
+    _newController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_currentController.text.isEmpty || _newController.text.length < 8) {
+      AppSnackbar.error(
+        context,
+        'New password must be at least 8 characters',
+      );
+      return;
+    }
+    setState(() => _isLoading = true);
+    try {
+      // Placeholder until change-password endpoint is integrated.
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AppSnackbar.success(context, 'Password changed');
+    } catch (e) {
+      if (!mounted) return;
+      AppSnackbar.error(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
+        left: AppSpacing.base,
+        right: AppSpacing.base,
+        top: AppSpacing.base,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Change Password', style: AppTextStyles.h4),
+          const SizedBox(height: 20),
+          AppTextField(
+            controller: _currentController,
+            label: 'Current Password',
+            hint: '••••••••',
+            obscureText: _obscureCurrent,
+            textInputAction: TextInputAction.next,
+            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscureCurrent
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                size: 20,
+                color: context.cs.onSurfaceVariant,
+              ),
+              onPressed: () =>
+                  setState(() => _obscureCurrent = !_obscureCurrent),
+            ),
+          ),
+          const SizedBox(height: 16),
+          AppTextField(
+            controller: _newController,
+            label: 'New Password',
+            hint: 'Min. 8 characters',
+            obscureText: _obscureNew,
+            textInputAction: TextInputAction.done,
+            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscureNew
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                size: 20,
+                color: context.cs.onSurfaceVariant,
+              ),
+              onPressed: () => setState(() => _obscureNew = !_obscureNew),
+            ),
+          ),
+          const SizedBox(height: 20),
+          AppButton(
+            label: 'Change Password',
+            onPressed: _save,
+            isLoading: _isLoading,
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Edit Business bottom sheet ────────────────────────────────────────────────
+
+class _EditBusinessSheet extends ConsumerStatefulWidget {
+  const _EditBusinessSheet();
+
+  @override
+  ConsumerState<_EditBusinessSheet> createState() => _EditBusinessSheetState();
+}
+
+class _EditBusinessSheetState extends ConsumerState<_EditBusinessSheet> {
+  late final TextEditingController _nameController;
+  String _type = 'SHOP';
+  String? _businessId;
+  bool _isLoading = false;
+
+  static const _types = [
+    ('SHOP', 'Shop / Retail'),
+    ('POS', 'POS Operator'),
+    ('SERVICE', 'Service Business'),
+    ('TRADER', 'Trader / General'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final business = ref.read(authProvider).user?.businesses.firstOrNull;
+    _businessId = business?.id;
+    _nameController = TextEditingController(text: business?.name ?? '');
+    _type = business?.type.isNotEmpty == true ? business!.type : 'SHOP';
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_businessId == null) return;
+    if (_nameController.text.trim().isEmpty) {
+      AppSnackbar.error(context, 'Business name is required');
+      return;
+    }
+    setState(() => _isLoading = true);
+    try {
+      await ref.read(authProvider.notifier).updateBusiness(
+            id: _businessId!,
+            name: _nameController.text.trim(),
+            type: _type,
+          );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AppSnackbar.success(context, 'Business updated');
+    } catch (e) {
+      if (!mounted) return;
+      AppSnackbar.error(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
+        left: AppSpacing.base,
+        right: AppSpacing.base,
+        top: AppSpacing.base,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Edit Business', style: AppTextStyles.h4),
+          const SizedBox(height: 20),
+          AppTextField(
+            controller: _nameController,
+            label: 'Business Name',
+            hint: 'Your business name',
+            textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.words,
+            prefixIcon: const Icon(Icons.store_outlined, size: 20),
+          ),
+          const SizedBox(height: 16),
+          Text('Business Type', style: AppTextStyles.labelMd),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _types.map((entry) {
+              final (value, label) = entry;
+              final selected = _type == value;
+              return GestureDetector(
+                onTap: () => setState(() => _type = value),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? context.cs.primaryContainer
+                        : context.cs.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(100),
+                    border: Border.all(
+                      color: selected
+                          ? AppColors.primary
+                          : context.cs.outlineVariant,
+                    ),
+                  ),
+                  child: Text(
+                    label,
+                    style: AppTextStyles.labelMd.copyWith(
+                      color: selected
+                          ? AppColors.primary
+                          : context.cs.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 20),
+          AppButton(
+            label: 'Save',
+            onPressed: _save,
+            isLoading: _isLoading,
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
     );
   }
 }

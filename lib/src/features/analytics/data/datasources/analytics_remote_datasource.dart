@@ -9,7 +9,7 @@ class AnalyticsRemoteDatasource {
 
   Future<AnalyticsSummary> getSummary({String period = 'month'}) =>
       apiClient.get<AnalyticsSummary>(
-        ApiEndpoints.analyticsSummary,
+        ApiEndpoints.analyticsSnapshot,
         queryParameters: {'period': period},
         parser: (json) =>
             AnalyticsSummary.fromJson(json as Map<String, dynamic>),
@@ -17,20 +17,9 @@ class AnalyticsRemoteDatasource {
 
   Future<AnalyticsChartResponse> getChart({String period = 'month'}) =>
       apiClient.get<AnalyticsChartResponse>(
-        ApiEndpoints.analyticsChart,
+        ApiEndpoints.analyticsPeriod,
         queryParameters: {'period': period},
         parser: (json) =>
             AnalyticsChartResponse.fromJson(json as Map<String, dynamic>),
-      );
-
-  Future<AnalyticsCategoriesResponse> getCategories({
-    String period = 'month',
-    String direction = 'OUT',
-  }) =>
-      apiClient.get<AnalyticsCategoriesResponse>(
-        ApiEndpoints.analyticsCategories,
-        queryParameters: {'period': period, 'direction': direction},
-        parser: (json) =>
-            AnalyticsCategoriesResponse.fromJson(json as Map<String, dynamic>),
       );
 }

@@ -54,8 +54,7 @@ class DebtMutationNotifier extends Notifier<AsyncValue<void>> {
   Future<DebtModel?> create(CreateDebtRequest request) async {
     state = const AsyncValue.loading();
     try {
-      final debt =
-          await ref.read(debtsRepositoryProvider).createDebt(request);
+      final debt = await ref.read(debtsRepositoryProvider).createDebt(request);
       state = const AsyncValue.data(null);
       return debt;
     } catch (e, st) {
@@ -74,6 +73,31 @@ class DebtMutationNotifier extends Notifier<AsyncValue<void>> {
     } catch (e, st) {
       state = AsyncValue.error(e, st);
       return null;
+    }
+  }
+
+  Future<DebtModel?> update(String id, UpdateDebtRequest request) async {
+    state = const AsyncValue.loading();
+    try {
+      final debt =
+          await ref.read(debtsRepositoryProvider).updateDebt(id, request);
+      state = const AsyncValue.data(null);
+      return debt;
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+      return null;
+    }
+  }
+
+  Future<bool> writeOff(String id) async {
+    state = const AsyncValue.loading();
+    try {
+      await ref.read(debtsRepositoryProvider).writeOff(id);
+      state = const AsyncValue.data(null);
+      return true;
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+      return false;
     }
   }
 

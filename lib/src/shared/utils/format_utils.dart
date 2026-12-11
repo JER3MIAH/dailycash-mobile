@@ -39,8 +39,7 @@ abstract final class FormatUtils {
   static String formatDateTime(DateTime date) =>
       DateFormat('d MMM yyyy, h:mm a').format(date);
 
-  static String formatTime(DateTime date) =>
-      DateFormat('h:mm a').format(date);
+  static String formatTime(DateTime date) => DateFormat('h:mm a').format(date);
 
   static String formatMonthYear(DateTime date) =>
       DateFormat('MMMM yyyy').format(date);

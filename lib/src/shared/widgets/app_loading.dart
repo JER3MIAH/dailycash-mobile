@@ -1,4 +1,5 @@
 import 'package:dailycash/src/core/constants/app_colors.dart';
+import 'package:dailycash/src/core/constants/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -7,10 +8,35 @@ class AppLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: CircularProgressIndicator(
-        color: AppColors.primary,
-        strokeWidth: 2.5,
+    return ListView.separated(
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.base,
+        vertical: AppSpacing.sm,
+      ),
+      itemCount: 6,
+      separatorBuilder: (_, __) => const SizedBox(height: 2),
+      itemBuilder: (_, __) => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            AppShimmerBox(width: 40, height: 40, borderRadius: 20),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AppShimmerBox(width: double.infinity, height: 13),
+                  SizedBox(height: 6),
+                  AppShimmerBox(width: 140, height: 11),
+                ],
+              ),
+            ),
+            SizedBox(width: 12),
+            AppShimmerBox(width: 72, height: 13),
+          ],
+        ),
       ),
     );
   }

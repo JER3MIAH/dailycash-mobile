@@ -71,11 +71,11 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     final defaultPinTheme = PinTheme(
       width: 52,
       height: 56,
-      textStyle: AppTextStyles.h3.copyWith(color: AppColors.textPrimary),
+      textStyle: AppTextStyles.h3.copyWith(color: context.cs.onSurface),
       decoration: BoxDecoration(
-        color: AppColors.surfaceVariant,
+        color: context.cs.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.cs.outlineVariant),
       ),
     );
 
@@ -98,7 +98,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 Text(
                   'Enter the code sent to ${widget.email} and choose a new password.',
                   style: AppTextStyles.bodyLg
-                      .copyWith(color: AppColors.textSecondary),
+                      .copyWith(color: context.cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 36),
                 Text('Verification code', style: AppTextStyles.labelMd),
@@ -110,8 +110,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                     defaultPinTheme: defaultPinTheme,
                     focusedPinTheme: defaultPinTheme.copyWith(
                       decoration: defaultPinTheme.decoration!.copyWith(
-                        border:
-                            Border.all(color: AppColors.primary, width: 2),
+                        border: Border.all(color: AppColors.primary, width: 2),
                       ),
                     ),
                     keyboardType: TextInputType.number,
@@ -131,7 +130,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
                       size: 20,
-                      color: AppColors.textSecondary,
+                      color: context.cs.onSurfaceVariant,
                     ),
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
@@ -152,7 +151,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           ? Icons.visibility_outlined
                           : Icons.visibility_off_outlined,
                       size: 20,
-                      color: AppColors.textSecondary,
+                      color: context.cs.onSurfaceVariant,
                     ),
                     onPressed: () =>
                         setState(() => _obscureConfirm = !_obscureConfirm),

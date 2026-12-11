@@ -23,8 +23,7 @@ class AuthLocalDatasource implements TokenStorage {
       secureStorage.read(key: _Keys.refreshToken);
 
   @override
-  Future<String?> getBusinessId() =>
-      secureStorage.read(key: _Keys.businessId);
+  Future<String?> getBusinessId() => secureStorage.read(key: _Keys.businessId);
 
   Future<String?> getUserId() => secureStorage.read(key: _Keys.userId);
 

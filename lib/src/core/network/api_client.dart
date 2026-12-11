@@ -133,7 +133,8 @@ class ApiClient {
     T Function(dynamic json)? parser,
   }) async {
     try {
-      final res = await dio.get<dynamic>(path, queryParameters: queryParameters);
+      final res =
+          await dio.get<dynamic>(path, queryParameters: queryParameters);
       return _parse<T>(res.data, parser);
     } on DioException catch (e) {
       throw AppException.fromDioException(e);

@@ -77,7 +77,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 Text(
                   "Enter your email and we'll send a reset code.",
                   style: AppTextStyles.bodyLg
-                      .copyWith(color: AppColors.textSecondary),
+                      .copyWith(color: context.cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 40),
                 AppTextField(

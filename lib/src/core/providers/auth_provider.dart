@@ -92,7 +92,7 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 
   Future<void> login({required String email, required String password}) async {
-    state = state.copyWith(status: AuthStatus.checking, error: null);
+    state = state.copyWith(error: null);
     try {
       final response = await _repo.login(
         LoginRequest(email: email, password: password),
@@ -173,6 +173,27 @@ class AuthNotifier extends Notifier<AuthState> {
   Future<void> logout() async {
     await _repo.logout();
     state = const AuthState(status: AuthStatus.unauthenticated);
+  }
+
+  Future<void> refreshUser() async {
+    final user = await _repo.getMe();
+    if (user != null) {
+      state = state.copyWith(user: user);
+    }
+  }
+
+  Future<void> updateProfile({required String name}) async {
+    final updated = await _repo.updateProfile(name: name);
+    state = state.copyWith(user: updated);
+  }
+
+  Future<void> updateBusiness({
+    required String id,
+    required String name,
+    required String type,
+  }) async {
+    await _repo.updateBusiness(id: id, name: name, type: type);
+    await refreshUser();
   }
 
   void clearError() => state = state.copyWith(error: null);

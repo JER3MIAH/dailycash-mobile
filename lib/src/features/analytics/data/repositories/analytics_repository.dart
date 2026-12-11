@@ -26,20 +26,4 @@ class AnalyticsRepository {
       throw AppException(message: e.toString());
     }
   }
-
-  Future<AnalyticsCategoriesResponse> getCategories({
-    String period = 'month',
-    String direction = 'OUT',
-  }) async {
-    try {
-      return await datasource.getCategories(
-        period: period,
-        direction: direction,
-      );
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(message: e.toString());
-    }
-  }
 }

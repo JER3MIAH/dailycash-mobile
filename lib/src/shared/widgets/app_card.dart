@@ -24,23 +24,16 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final radius = borderRadius ?? AppRadius.radiusLg;
 
     final container = Container(
       decoration: BoxDecoration(
-        color: color ?? (isDark ? AppColors.darkCard : AppColors.cardBackground),
+        color: color ?? context.cs.surfaceContainer,
         borderRadius: radius,
-        border: border ??
-            Border.all(
-              color: isDark ? AppColors.darkBorder : AppColors.border,
-              width: 1,
-            ),
+        border: border ?? Border.all(color: context.cs.outlineVariant),
         boxShadow: shadows ?? AppColors.cardShadow,
       ),
-      child: padding != null
-          ? Padding(padding: padding!, child: child)
-          : child,
+      child: padding != null ? Padding(padding: padding!, child: child) : child,
     );
 
     if (onTap != null) {

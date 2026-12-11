@@ -60,7 +60,8 @@ abstract final class Validators {
   static String? otp(String? value) {
     if (value == null || value.trim().isEmpty) return 'Enter the OTP';
     if (value.length != 6) return 'OTP must be 6 digits';
-    if (!RegExp(r'^\d{6}$').hasMatch(value)) return 'OTP must contain digits only';
+    if (!RegExp(r'^\d{6}$').hasMatch(value))
+      return 'OTP must contain digits only';
     return null;
   }
 

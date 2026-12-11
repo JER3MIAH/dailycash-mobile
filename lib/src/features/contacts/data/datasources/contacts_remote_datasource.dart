@@ -22,8 +22,7 @@ class ContactsRemoteDatasource {
       apiClient.post<ContactModel>(
         ApiEndpoints.contacts,
         data: request.toJson(),
-        parser: (json) =>
-            ContactModel.fromJson(json as Map<String, dynamic>),
+        parser: (json) => ContactModel.fromJson(json as Map<String, dynamic>),
       );
 
   Future<ContactModel> updateContact(
@@ -33,8 +32,7 @@ class ContactsRemoteDatasource {
       apiClient.put<ContactModel>(
         ApiEndpoints.contactById(id),
         data: request.toJson(),
-        parser: (json) =>
-            ContactModel.fromJson(json as Map<String, dynamic>),
+        parser: (json) => ContactModel.fromJson(json as Map<String, dynamic>),
       );
 
   Future<void> deleteContact(String id) =>

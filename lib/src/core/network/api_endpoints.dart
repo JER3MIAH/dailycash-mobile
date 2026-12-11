@@ -3,18 +3,15 @@ abstract final class ApiEndpoints {
   static const String login = '/auth/login';
   static const String register = '/auth/register';
   static const String verifyOtp = '/auth/verify-otp';
-  static const String resendOtp = '/auth/resend-otp';
+  static const String sendOtp = '/auth/send-otp';
   static const String forgotPassword = '/auth/forgot-password';
   static const String resetPassword = '/auth/reset-password';
   static const String refreshToken = '/auth/refresh';
-  static const String logout = '/auth/logout';
-
-  // ── User ──────────────────────────────────────────────────────────────────
-  static const String me = '/users/me';
+  static const String me = '/auth/me';
 
   // ── Business ──────────────────────────────────────────────────────────────
-  static const String business = '/business';
-  static String businessById(String id) => '/business/$id';
+  static const String businesses = '/businesses';
+  static String businessById(String id) => '/businesses/$id';
 
   // ── Transactions ──────────────────────────────────────────────────────────
   static const String transactions = '/transactions';
@@ -24,17 +21,14 @@ abstract final class ApiEndpoints {
   static const String debts = '/debts';
   static String debtById(String id) => '/debts/$id';
   static String debtPayments(String debtId) => '/debts/$debtId/payments';
-  static String debtPaymentById(String debtId, String paymentId) =>
-      '/debts/$debtId/payments/$paymentId';
 
   // ── Contacts ──────────────────────────────────────────────────────────────
   static const String contacts = '/contacts';
   static String contactById(String id) => '/contacts/$id';
 
   // ── Analytics ─────────────────────────────────────────────────────────────
-  static const String analyticsSummary = '/analytics/summary';
-  static const String analyticsChart = '/analytics/chart';
-  static const String analyticsCategories = '/analytics/categories';
+  static const String analyticsSnapshot = '/analytics/snapshot';
+  static const String analyticsPeriod = '/analytics/period';
 
   // ── Staff ─────────────────────────────────────────────────────────────────
   static const String staff = '/staff';
@@ -46,19 +40,19 @@ abstract final class ApiEndpoints {
   static const String activity = '/activity';
 
   // ── Referral ──────────────────────────────────────────────────────────────
-  static const String referral = '/referral';
+  static const String referralDashboard = '/referral/dashboard';
   static const String referralHistory = '/referral/history';
-  static const String referralBankVerify = '/referral/bank/verify';
+  static const String referralBankVerify = '/referral/verify-bank';
+  static const String referralWithdrawals = '/referral/withdrawals';
 
   // ── Wallet ────────────────────────────────────────────────────────────────
-  static const String wallet = '/wallet';
-  static const String walletWithdraw = '/wallet/withdraw';
+  static const String walletHistory = '/wallet/history';
 
   // ── Subscriptions ─────────────────────────────────────────────────────────
-  static const String subscriptions = '/subscriptions';
-  static const String subscriptionPlans = '/subscriptions/plans';
-  static const String subscriptionInitialize = '/subscriptions/initialize';
+  static const String subscriptionInitiate = '/subscriptions/initiate';
+  static const String subscriptionManageUrl = '/subscriptions/manage-url';
+  static const String subscriptionSync = '/subscriptions/sync';
 
-  // ── Sync ──────────────────────────────────────────────────────────────────
-  static const String sync = '/sync';
+  // ── Users ─────────────────────────────────────────────────────────────────
+  static const String updateProfile = '/users/profile';
 }

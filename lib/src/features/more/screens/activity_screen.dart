@@ -63,7 +63,6 @@ class ActivityScreen extends ConsumerWidget {
     final activityAsync = ref.watch(_activityProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text('Activity Log', style: AppTextStyles.h4),
         leading: const BackButton(),

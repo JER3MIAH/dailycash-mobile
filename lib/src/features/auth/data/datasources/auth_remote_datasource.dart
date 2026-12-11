@@ -12,12 +12,10 @@ class AuthRemoteDatasource {
       apiClient.post<AuthResponse>(
         ApiEndpoints.login,
         data: request.toJson(),
-        parser: (json) =>
-            AuthResponse.fromJson(json as Map<String, dynamic>),
+        parser: (json) => AuthResponse.fromJson(json as Map<String, dynamic>),
       );
 
-  Future<void> register(RegisterRequest request) =>
-      apiClient.post<void>(
+  Future<void> register(RegisterRequest request) => apiClient.post<void>(
         ApiEndpoints.register,
         data: request.toJson(),
       );
@@ -26,13 +24,11 @@ class AuthRemoteDatasource {
       apiClient.post<AuthResponse>(
         ApiEndpoints.verifyOtp,
         data: request.toJson(),
-        parser: (json) =>
-            AuthResponse.fromJson(json as Map<String, dynamic>),
+        parser: (json) => AuthResponse.fromJson(json as Map<String, dynamic>),
       );
 
-  Future<void> resendOtp(ResendOtpRequest request) =>
-      apiClient.post<void>(
-        ApiEndpoints.resendOtp,
+  Future<void> resendOtp(ResendOtpRequest request) => apiClient.post<void>(
+        ApiEndpoints.sendOtp,
         data: request.toJson(),
       );
 
@@ -50,17 +46,33 @@ class AuthRemoteDatasource {
 
   Future<UserModel> getMe() => apiClient.get<UserModel>(
         ApiEndpoints.me,
-        parser: (json) =>
-            UserModel.fromJson(json as Map<String, dynamic>),
+        parser: (json) => UserModel.fromJson(json as Map<String, dynamic>),
       );
 
-  Future<void> logout() => apiClient.post<void>(ApiEndpoints.logout);
+  Future<void> logout() async {}
+
+  Future<UserModel> updateProfile({required String name}) =>
+      apiClient.put<UserModel>(
+        ApiEndpoints.updateProfile,
+        data: {'name': name.trim()},
+        parser: (json) => UserModel.fromJson(json as Map<String, dynamic>),
+      );
+
+  Future<BusinessModel> updateBusiness({
+    required String id,
+    required String name,
+    required String type,
+  }) =>
+      apiClient.put<BusinessModel>(
+        ApiEndpoints.businessById(id),
+        data: {'name': name.trim(), 'type': type},
+        parser: (json) => BusinessModel.fromJson(json as Map<String, dynamic>),
+      );
 
   Future<BusinessModel> createBusiness(CreateBusinessRequest request) =>
       apiClient.post<BusinessModel>(
-        ApiEndpoints.business,
+        ApiEndpoints.businesses,
         data: request.toJson(),
-        parser: (json) =>
-            BusinessModel.fromJson(json as Map<String, dynamic>),
+        parser: (json) => BusinessModel.fromJson(json as Map<String, dynamic>),
       );
 }

@@ -10,7 +10,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 40,
         fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
         height: 1.1,
         letterSpacing: -0.5,
       );
@@ -19,7 +18,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 32,
         fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
         height: 1.15,
         letterSpacing: -0.4,
       );
@@ -29,7 +27,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 26,
         fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
         height: 1.2,
         letterSpacing: -0.3,
       );
@@ -38,7 +35,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 22,
         fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
         height: 1.25,
         letterSpacing: -0.2,
       );
@@ -47,7 +43,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 18,
         fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
         height: 1.3,
       );
 
@@ -55,7 +50,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 16,
         fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
         height: 1.35,
       );
 
@@ -64,7 +58,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 16,
         fontWeight: FontWeight.w400,
-        color: AppColors.textPrimary,
         height: 1.5,
       );
 
@@ -72,7 +65,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 14,
         fontWeight: FontWeight.w400,
-        color: AppColors.textPrimary,
         height: 1.5,
       );
 
@@ -80,7 +72,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 13,
         fontWeight: FontWeight.w400,
-        color: AppColors.textPrimary,
         height: 1.5,
       );
 
@@ -89,7 +80,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 15,
         fontWeight: FontWeight.w500,
-        color: AppColors.textPrimary,
         height: 1.4,
       );
 
@@ -97,7 +87,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 13,
         fontWeight: FontWeight.w500,
-        color: AppColors.textPrimary,
         height: 1.4,
       );
 
@@ -105,7 +94,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 11,
         fontWeight: FontWeight.w500,
-        color: AppColors.textSecondary,
         height: 1.4,
         letterSpacing: 0.3,
       );
@@ -115,7 +103,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 12,
         fontWeight: FontWeight.w400,
-        color: AppColors.textSecondary,
         height: 1.4,
       );
 
@@ -124,7 +111,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 36,
         fontWeight: FontWeight.w800,
-        color: AppColors.textPrimary,
         height: 1,
         letterSpacing: -0.5,
       );
@@ -133,7 +119,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 24,
         fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
         height: 1,
         letterSpacing: -0.3,
       );
@@ -142,7 +127,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 18,
         fontWeight: FontWeight.w700,
-        color: AppColors.textPrimary,
         height: 1.1,
         letterSpacing: -0.2,
       );
@@ -151,7 +135,6 @@ abstract final class AppTextStyles {
         fontFamily: _fontFamily,
         fontSize: 15,
         fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
         height: 1.2,
       );
 

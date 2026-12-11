@@ -25,7 +25,6 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
   final _amountController = TextEditingController();
   final _descriptionController = TextEditingController();
 
-  String _direction = 'GIVEN';
   DateTime? _dueDate;
   bool _isLoading = false;
 
@@ -66,7 +65,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
     try {
       final debt = await ref.read(debtMutationProvider.notifier).create(
             CreateDebtRequest(
-              direction: _direction,
+              direction: 'GIVEN',
               amount: amountKobo,
               contactName: _nameController.text.trim(),
               description: _descriptionController.text.trim(),
@@ -103,38 +102,10 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Direction ────────────────────────────────────────────
-              Row(
-                children: [
-                  Expanded(
-                    child: _DirectionButton(
-                      label: 'I Lent',
-                      subtitle: 'Money owed to me',
-                      icon: Icons.arrow_upward_rounded,
-                      color: AppColors.income,
-                      selected: _direction == 'GIVEN',
-                      onTap: () => setState(() => _direction = 'GIVEN'),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _DirectionButton(
-                      label: 'I Owe',
-                      subtitle: 'Money I need to pay',
-                      icon: Icons.arrow_downward_rounded,
-                      color: AppColors.expense,
-                      selected: _direction == 'RECEIVED',
-                      onTap: () => setState(() => _direction = 'RECEIVED'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
               // ── Contact name ─────────────────────────────────────────
               AppTextField(
                 controller: _nameController,
-                label: _direction == 'GIVEN' ? 'Borrower Name' : 'Lender Name',
+                label: 'Borrower Name',
                 hint: 'Full name',
                 textInputAction: TextInputAction.next,
                 textCapitalization: TextCapitalization.words,
@@ -168,46 +139,48 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
                 onTap: _pickDueDate,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 14,
+                    horizontal: 16,
+                    vertical: 14,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceVariant,
+                    color: context.cs.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.border),
+                    border: Border.all(color: context.cs.outlineVariant),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.calendar_today_outlined,
                         size: 20,
-                        color: AppColors.textSecondary,
+                        color: context.cs.onSurfaceVariant,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _dueDate != null
-                              ? DateFormat('EEEE, d MMMM yyyy').format(_dueDate!)
+                              ? DateFormat('EEEE, d MMMM yyyy')
+                                  .format(_dueDate!)
                               : 'No due date set',
                           style: AppTextStyles.bodyMd.copyWith(
                             color: _dueDate != null
-                                ? AppColors.textPrimary
-                                : AppColors.textSecondary,
+                                ? context.cs.onSurface
+                                : context.cs.onSurfaceVariant,
                           ),
                         ),
                       ),
                       if (_dueDate != null)
                         GestureDetector(
                           onTap: () => setState(() => _dueDate = null),
-                          child: const Icon(
+                          child: Icon(
                             Icons.close_rounded,
                             size: 18,
-                            color: AppColors.textSecondary,
+                            color: context.cs.onSurfaceVariant,
                           ),
                         )
                       else
-                        const Icon(
+                        Icon(
                           Icons.chevron_right_rounded,
-                          color: AppColors.textSecondary,
+                          color: context.cs.onSurfaceVariant,
                         ),
                     ],
                   ),
@@ -235,62 +208,6 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
               const SizedBox(height: 16),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DirectionButton extends StatelessWidget {
-  const _DirectionButton({
-    required this.label,
-    required this.subtitle,
-    required this.icon,
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final String subtitle;
-  final IconData icon;
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-        decoration: BoxDecoration(
-          color: selected ? color.withAlpha(20) : AppColors.surfaceVariant,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? color : AppColors.border,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: selected ? color : AppColors.textSecondary, size: 22),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: AppTextStyles.labelLg.copyWith(
-                color: selected ? color : AppColors.textSecondary,
-              ),
-            ),
-            Text(
-              subtitle,
-              style: AppTextStyles.caption.copyWith(
-                color: selected ? color.withAlpha(180) : AppColors.textSecondary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:dailycash/src/core/constants/app_text_styles.dart';
 import 'package:dailycash/src/core/navigation/app_routes.dart';
 import 'package:dailycash/src/features/transactions/data/models/transaction_models.dart';
 import 'package:dailycash/src/features/transactions/data/providers/transactions_providers.dart';
+import 'package:dailycash/src/features/transactions/widgets/transaction_detail_sheet.dart';
 import 'package:dailycash/src/shared/services/app_snackbar.dart';
 import 'package:dailycash/src/shared/utils/format_utils.dart';
 import 'package:dailycash/src/shared/widgets/app_empty_state.dart';
@@ -21,7 +22,6 @@ class TransactionsScreen extends ConsumerWidget {
     final txAsync = ref.watch(transactionsProvider(filter));
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text('Transactions', style: AppTextStyles.h4),
         actions: [
@@ -36,7 +36,10 @@ class TransactionsScreen extends ConsumerWidget {
           // ── Direction filter chips ─────────────────────────────────────
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpacing.base, AppSpacing.sm, AppSpacing.base, 0,
+              AppSpacing.base,
+              AppSpacing.sm,
+              AppSpacing.base,
+              0,
             ),
             child: Row(
               children: [
@@ -93,7 +96,10 @@ class TransactionsScreen extends ConsumerWidget {
                             const Divider(height: 1, indent: 56),
                         itemBuilder: (_, i) => _TransactionTile(
                           transaction: data.transactions[i],
-                          onDelete: () => _delete(context, ref, data.transactions[i].id),
+                          onDelete: () =>
+                              _delete(context, ref, data.transactions[i].id),
+                          onMutated: () =>
+                              ref.invalidate(transactionsProvider(filter)),
                         ),
                       ),
                     ),
@@ -107,6 +113,7 @@ class TransactionsScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        heroTag: 'transactions_fab',
         onPressed: () => context.push(AppRoutes.addTransaction),
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add_rounded, color: Colors.white),
@@ -165,16 +172,18 @@ class _FilterChip extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? activeColor.withAlpha(20) : AppColors.surface,
+          color: selected
+              ? activeColor.withAlpha(20)
+              : context.cs.surfaceContainer,
           borderRadius: BorderRadius.circular(100),
           border: Border.all(
-            color: selected ? activeColor : AppColors.border,
+            color: selected ? activeColor : context.cs.outlineVariant,
           ),
         ),
         child: Text(
           label,
           style: AppTextStyles.labelMd.copyWith(
-            color: selected ? activeColor : AppColors.textSecondary,
+            color: selected ? activeColor : context.cs.onSurfaceVariant,
           ),
         ),
       ),
@@ -182,17 +191,19 @@ class _FilterChip extends StatelessWidget {
   }
 }
 
-class _TransactionTile extends StatelessWidget {
+class _TransactionTile extends ConsumerWidget {
   const _TransactionTile({
     required this.transaction,
     required this.onDelete,
+    required this.onMutated,
   });
 
   final TransactionModel transaction;
   final VoidCallback onDelete;
+  final VoidCallback onMutated;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isIncome = transaction.isIncome;
     return Dismissible(
       key: Key(transaction.id),
@@ -230,6 +241,17 @@ class _TransactionTile extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.base,
           vertical: AppSpacing.xs,
+        ),
+        onTap: () => showTransactionDetailSheet(
+          context,
+          ref,
+          editData: TransactionEditData.fromModel(transaction),
+          isIncome: isIncome,
+          amount: transaction.amount,
+          charge: transaction.charge,
+          createdAt: transaction.createdAt,
+          recordedBy: transaction.recordedBy,
+          onMutated: onMutated,
         ),
         leading: Container(
           width: 40,
@@ -293,26 +315,46 @@ class _FilterSheet extends StatelessWidget {
             children: [
               ...TransactionCategories.income,
               ...TransactionCategories.expense,
-            ]
-                .map(
-                  (c) => GestureDetector(
-                    onTap: () {
-                      ref.read(transactionFilterProvider.notifier).state =
-                          TransactionFilter(
-                        direction: current.direction,
-                        category: current.category == c ? null : c,
-                      );
-                      Navigator.of(context).pop();
-                    },
-                    child: Chip(
-                      label: Text(c),
-                      backgroundColor: current.category == c
-                          ? AppColors.primaryContainer
-                          : null,
+            ].map(
+              (c) {
+                final selected = current.category == c;
+                return GestureDetector(
+                  onTap: () {
+                    ref.read(transactionFilterProvider.notifier).state =
+                        TransactionFilter(
+                      direction: current.direction,
+                      category: selected ? null : c,
+                    );
+                    Navigator.of(context).pop();
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? context.cs.primaryContainer
+                          : context.cs.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(100),
+                      border: Border.all(
+                        color: selected
+                            ? AppColors.primary
+                            : context.cs.outlineVariant,
+                      ),
+                    ),
+                    child: Text(
+                      c,
+                      style: AppTextStyles.labelMd.copyWith(
+                        color:
+                            selected ? AppColors.primary : context.cs.onSurface,
+                      ),
                     ),
                   ),
-                )
-                .toList(),
+                );
+              },
+            ).toList(),
           ),
           const SizedBox(height: 16),
         ],

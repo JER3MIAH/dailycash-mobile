@@ -53,8 +53,14 @@ final _staffProvider =
   final client = ref.read(apiClientProvider);
   return client.get<StaffListResponse>(
     ApiEndpoints.staff,
-    parser: (json) =>
-        StaffListResponse.fromJson(json as Map<String, dynamic>),
+    parser: (json) {
+      if (json is List) {
+        return StaffListResponse(
+          staff: parseToList(json, StaffMember.fromJson),
+        );
+      }
+      return StaffListResponse.fromJson(json as Map<String, dynamic>);
+    },
   );
 });
 
@@ -66,7 +72,6 @@ class StaffScreen extends ConsumerWidget {
     final staffAsync = ref.watch(_staffProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text('Staff', style: AppTextStyles.h4),
         leading: const BackButton(),
@@ -91,7 +96,35 @@ class StaffScreen extends ConsumerWidget {
                   itemBuilder: (_, i) => _StaffTile(member: data.staff[i]),
                 ),
               ),
-        loading: () => const AppLoading(),
+        loading: () => ListView.separated(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
+          itemCount: 5,
+          separatorBuilder: (_, __) => const Divider(height: 1, indent: 56),
+          itemBuilder: (_, __) => const Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.base,
+              vertical: 10,
+            ),
+            child: Row(
+              children: [
+                AppShimmerBox(width: 40, height: 40, borderRadius: 20),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppShimmerBox(width: double.infinity, height: 14),
+                      SizedBox(height: 6),
+                      AppShimmerBox(width: 120, height: 12),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 12),
+                AppShimmerBox(width: 60, height: 24, borderRadius: 100),
+              ],
+            ),
+          ),
+        ),
         error: (e, _) => AppErrorState(
           message: e.toString(),
           onRetry: () => ref.invalidate(_staffProvider),
@@ -115,7 +148,7 @@ class _StaffTile extends StatelessWidget {
       ),
       leading: CircleAvatar(
         radius: 20,
-        backgroundColor: AppColors.primaryContainer,
+        backgroundColor: context.cs.primaryContainer,
         child: Text(
           FormatUtils.initials(member.name),
           style: AppTextStyles.labelMd.copyWith(color: AppColors.primary),
@@ -126,7 +159,7 @@ class _StaffTile extends StatelessWidget {
       trailing: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: AppColors.primaryContainer,
+          color: context.cs.primaryContainer,
           borderRadius: BorderRadius.circular(100),
         ),
         child: Text(

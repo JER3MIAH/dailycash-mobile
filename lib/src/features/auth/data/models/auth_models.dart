@@ -23,8 +23,10 @@ class UserModel {
         referralBalance: parseToInt(json['referralBalance']),
         role: parseToString(json['role'], fallback: 'USER'),
         phone: parseToStringOrNull(json['phone']),
-        businesses: parseToList(json['businesses'] ?? [], BusinessModel.fromJson),
-        subscription: parseToObjectOrNull(json['subscription'], SubscriptionModel.fromJson),
+        businesses:
+            parseToList(json['businesses'] ?? [], BusinessModel.fromJson),
+        subscription: parseToObjectOrNull(
+            json['subscription'], SubscriptionModel.fromJson),
       );
 
   final String id;

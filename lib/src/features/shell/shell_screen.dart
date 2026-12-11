@@ -9,11 +9,26 @@ class ShellScreen extends StatelessWidget {
   final StatefulNavigationShell shell;
 
   static const _tabs = [
-    _NavTab(icon: Icons.home_outlined, activeIcon: Icons.home_rounded, label: 'Home'),
-    _NavTab(icon: Icons.swap_vert_outlined, activeIcon: Icons.swap_vert_rounded, label: 'Transactions'),
-    _NavTab(icon: Icons.people_outline_rounded, activeIcon: Icons.people_rounded, label: 'Debts'),
-    _NavTab(icon: Icons.bar_chart_outlined, activeIcon: Icons.bar_chart_rounded, label: 'Analytics'),
-    _NavTab(icon: Icons.grid_view_outlined, activeIcon: Icons.grid_view_rounded, label: 'More'),
+    _NavTab(
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home_rounded,
+        label: 'Home'),
+    _NavTab(
+        icon: Icons.swap_vert_outlined,
+        activeIcon: Icons.swap_vert_rounded,
+        label: 'Transactions'),
+    _NavTab(
+        icon: Icons.people_outline_rounded,
+        activeIcon: Icons.people_rounded,
+        label: 'Debts'),
+    _NavTab(
+        icon: Icons.bar_chart_outlined,
+        activeIcon: Icons.bar_chart_rounded,
+        label: 'Analytics'),
+    _NavTab(
+        icon: Icons.grid_view_outlined,
+        activeIcon: Icons.grid_view_rounded,
+        label: 'More'),
   ];
 
   @override
@@ -22,14 +37,9 @@ class ShellScreen extends StatelessWidget {
       body: shell,
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.dark
-              ? AppColors.darkSurface
-              : AppColors.surface,
-          border: const Border(
-            top: BorderSide(
-              color: AppColors.border,
-              width: 1,
-            ),
+          color: context.cs.surfaceContainer,
+          border: Border(
+            top: BorderSide(color: context.cs.outlineVariant),
           ),
         ),
         child: SafeArea(
@@ -55,7 +65,7 @@ class ShellScreen extends StatelessWidget {
                             key: ValueKey(selected),
                             color: selected
                                 ? AppColors.primary
-                                : AppColors.textSecondary,
+                                : context.cs.onSurfaceVariant,
                             size: 24,
                           ),
                         ),
@@ -65,10 +75,9 @@ class ShellScreen extends StatelessWidget {
                           style: AppTextStyles.navLabel.copyWith(
                             color: selected
                                 ? AppColors.primary
-                                : AppColors.textSecondary,
-                            fontWeight: selected
-                                ? FontWeight.w600
-                                : FontWeight.w500,
+                                : context.cs.onSurfaceVariant,
+                            fontWeight:
+                                selected ? FontWeight.w600 : FontWeight.w500,
                           ),
                         ),
                       ],

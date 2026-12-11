@@ -24,20 +24,17 @@ abstract final class AppTheme {
         displayColor:
             isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
       ),
-      scaffoldBackgroundColor:
-          isDark ? AppColors.darkBackground : AppColors.background,
+      scaffoldBackgroundColor: colorScheme.surface,
 
       // ── AppBar ──────────────────────────────────────────────────────────
       appBarTheme: AppBarTheme(
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor:
-            isDark ? AppColors.darkSurface : AppColors.surface,
+        backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
         foregroundColor:
             isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
-        systemOverlayStyle: isDark
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.dark,
+        systemOverlayStyle:
+            isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
         titleTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 18,
           fontWeight: FontWeight.w600,
@@ -55,8 +52,7 @@ abstract final class AppTheme {
 
       // ── Bottom navigation ────────────────────────────────────────────────
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor:
-            isDark ? AppColors.darkSurface : AppColors.surface,
+        backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
         selectedItemColor: AppColors.primary,
         unselectedItemColor:
             isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
@@ -140,13 +136,13 @@ abstract final class AppTheme {
         fillColor: isDark ? AppColors.darkCard : AppColors.surfaceVariant,
         border: OutlineInputBorder(
           borderRadius: AppRadius.radiusMd,
-          borderSide:
-              BorderSide(color: isDark ? AppColors.darkBorder : AppColors.border),
+          borderSide: BorderSide(
+              color: isDark ? AppColors.darkBorder : AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.radiusMd,
-          borderSide:
-              BorderSide(color: isDark ? AppColors.darkBorder : AppColors.border),
+          borderSide: BorderSide(
+              color: isDark ? AppColors.darkBorder : AppColors.border),
         ),
         focusedBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(10)),
@@ -164,15 +160,15 @@ abstract final class AppTheme {
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         hintStyle: GoogleFonts.plusJakartaSans(
           fontSize: 14,
-          color: AppColors.textHint,
+          color: isDark ? AppColors.darkTextSecondary : AppColors.textHint,
         ),
         labelStyle: GoogleFonts.plusJakartaSans(
           fontSize: 14,
-          color: AppColors.textSecondary,
+          color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
         ),
         floatingLabelStyle: GoogleFonts.plusJakartaSans(
           fontSize: 13,
-          color: AppColors.primary,
+          color: isDark ? AppColors.primaryLight : AppColors.primary,
           fontWeight: FontWeight.w500,
         ),
         errorStyle: GoogleFonts.plusJakartaSans(
@@ -183,8 +179,7 @@ abstract final class AppTheme {
 
       // ── Chip ─────────────────────────────────────────────────────────────
       chipTheme: ChipThemeData(
-        backgroundColor:
-            isDark ? AppColors.darkCard : AppColors.surfaceVariant,
+        backgroundColor: isDark ? AppColors.darkCard : AppColors.surfaceVariant,
         labelStyle: GoogleFonts.plusJakartaSans(
           fontSize: 13,
           fontWeight: FontWeight.w500,
@@ -207,8 +202,7 @@ abstract final class AppTheme {
 
       // ── Bottom sheet ─────────────────────────────────────────────────────
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor:
-            isDark ? AppColors.darkSurface : AppColors.surface,
+        backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
@@ -221,8 +215,7 @@ abstract final class AppTheme {
 
       // ── Dialog ───────────────────────────────────────────────────────────
       dialogTheme: DialogThemeData(
-        backgroundColor:
-            isDark ? AppColors.darkSurface : AppColors.surface,
+        backgroundColor: isDark ? AppColors.darkSurface : AppColors.surface,
         shape: RoundedRectangleBorder(borderRadius: AppRadius.radiusXl),
         elevation: 0,
         titleTextStyle: GoogleFonts.plusJakartaSans(
@@ -248,8 +241,7 @@ abstract final class AppTheme {
         ),
         subtitleTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 13,
-          color:
-              isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+          color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
         ),
       ),
 
@@ -275,8 +267,10 @@ abstract final class AppTheme {
     onError: AppColors.textOnPrimary,
     errorContainer: AppColors.errorSurface,
     onErrorContainer: AppColors.error,
-    surface: AppColors.surface,
+    surface: AppColors.background,
     onSurface: AppColors.textPrimary,
+    onSurfaceVariant: AppColors.textSecondary,
+    surfaceContainer: AppColors.surface,
     surfaceContainerHighest: AppColors.surfaceVariant,
     outline: AppColors.border,
     outlineVariant: AppColors.divider,
@@ -296,8 +290,10 @@ abstract final class AppTheme {
     onError: AppColors.textOnPrimary,
     errorContainer: Color(0xFF7F1D1D),
     onErrorContainer: Color(0xFFFECACA),
-    surface: AppColors.darkSurface,
+    surface: AppColors.darkBackground,
     onSurface: AppColors.darkTextPrimary,
+    onSurfaceVariant: AppColors.darkTextSecondary,
+    surfaceContainer: AppColors.darkSurface,
     surfaceContainerHighest: AppColors.darkCard,
     outline: AppColors.darkBorder,
     outlineVariant: AppColors.darkBorder,

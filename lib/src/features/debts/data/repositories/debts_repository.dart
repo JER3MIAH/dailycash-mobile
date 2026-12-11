@@ -47,6 +47,26 @@ class DebtsRepository {
     }
   }
 
+  Future<DebtModel> updateDebt(String id, UpdateDebtRequest request) async {
+    try {
+      return await datasource.updateDebt(id, request);
+    } on AppException {
+      rethrow;
+    } catch (e) {
+      throw AppException(message: e.toString());
+    }
+  }
+
+  Future<DebtModel> writeOff(String id) async {
+    try {
+      return await datasource.writeOff(id);
+    } on AppException {
+      rethrow;
+    } catch (e) {
+      throw AppException(message: e.toString());
+    }
+  }
+
   Future<void> deleteDebt(String id) async {
     try {
       await datasource.deleteDebt(id);

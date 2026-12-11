@@ -16,7 +16,6 @@ class ReferralScreen extends ConsumerWidget {
     final code = user?.referralCode ?? '—';
 
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: Text('Referral', style: AppTextStyles.h4),
         leading: const BackButton(),
@@ -100,7 +99,7 @@ class ReferralScreen extends ConsumerWidget {
             Text(
               'Tap the code to copy it and share with friends.',
               style: AppTextStyles.caption.copyWith(
-                color: AppColors.textSecondary,
+                color: context.cs.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
             ),
