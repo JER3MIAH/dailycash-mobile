@@ -5,8 +5,10 @@ import 'package:dailycash/src/core/constants/app_spacing.dart';
 import 'package:dailycash/src/core/constants/app_text_styles.dart';
 import 'package:dailycash/src/core/navigation/app_routes.dart';
 import 'package:dailycash/src/core/providers/auth_provider.dart';
+import 'package:dailycash/src/core/utils/haptics.dart';
 import 'package:dailycash/src/shared/services/app_dialog.dart';
 import 'package:dailycash/src/shared/utils/format_utils.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -28,7 +30,7 @@ class MoreScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Profile card ───────────────────────────────────────────
+            // Profile card
             Container(
               padding: const EdgeInsets.all(AppSpacing.base),
               decoration: BoxDecoration(
@@ -42,8 +44,8 @@ class MoreScreen extends ConsumerWidget {
                     backgroundColor: AppColors.primary,
                     child: Text(
                       user != null ? FormatUtils.initials(user.name) : '?',
-                      style:
-                          AppTextStyles.labelLg.copyWith(color: Colors.white),
+                      style: AppTextStyles.labelLg
+                          .copyWith(color: Colors.white),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -51,20 +53,16 @@ class MoreScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          user?.name ?? '—',
-                          style: AppTextStyles.labelLg,
-                        ),
-                        Text(
-                          user?.email ?? '—',
-                          style: AppTextStyles.caption,
-                        ),
+                        Text(user?.name ?? '—', style: AppTextStyles.labelLg),
+                        Text(user?.email ?? '—', style: AppTextStyles.caption),
                       ],
                     ),
                   ),
                   IconButton(
-                    onPressed: () =>
-                        unawaited(context.push(AppRoutes.settings)),
+                    onPressed: () {
+                      Haptics.light();
+                      unawaited(context.push(AppRoutes.settings));
+                    },
                     icon: Icon(
                       Icons.settings_outlined,
                       color: context.cs.onSurfaceVariant,
@@ -72,53 +70,67 @@ class MoreScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-            ),
+            ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1, end: 0, duration: 300.ms),
             const SizedBox(height: 24),
 
-            // ── Menu sections ──────────────────────────────────────────
-            const _SectionHeader(label: 'Business'),
-            _MenuItem(
-              icon: Icons.people_outline_rounded,
-              label: 'Contacts',
-              onTap: () => unawaited(context.push(AppRoutes.contacts)),
-            ),
-            _MenuItem(
-              icon: Icons.badge_outlined,
-              label: 'Staff',
-              onTap: () => unawaited(context.push(AppRoutes.staff)),
-            ),
+            // Business section
+            const _SectionHeader(label: 'Business')
+                .animate(delay: 60.ms)
+                .fadeIn(duration: 280.ms),
+            ...[
+              _MenuItem(
+                icon: Icons.people_outline_rounded,
+                label: 'Contacts',
+                onTap: () => unawaited(context.push(AppRoutes.contacts)),
+              ),
+              _MenuItem(
+                icon: Icons.badge_outlined,
+                label: 'Staff',
+                onTap: () => unawaited(context.push(AppRoutes.staff)),
+              ),
+            ].animate(interval: 50.ms, delay: 80.ms).fadeIn(duration: 280.ms).slideX(begin: 0.05, end: 0, duration: 280.ms),
             const SizedBox(height: 20),
 
-            const _SectionHeader(label: 'Finance'),
-            _MenuItem(
-              icon: Icons.account_balance_wallet_outlined,
-              label: 'Wallet',
-              onTap: () => unawaited(context.push(AppRoutes.wallet)),
-            ),
-            _MenuItem(
-              icon: Icons.card_giftcard_rounded,
-              label: 'Referral',
-              onTap: () => unawaited(context.push(AppRoutes.referral)),
-            ),
+            // Finance section
+            const _SectionHeader(label: 'Finance')
+                .animate(delay: 200.ms)
+                .fadeIn(duration: 280.ms),
+            ...[
+              _MenuItem(
+                icon: Icons.account_balance_wallet_outlined,
+                label: 'Wallet',
+                onTap: () => unawaited(context.push(AppRoutes.wallet)),
+              ),
+              _MenuItem(
+                icon: Icons.card_giftcard_rounded,
+                label: 'Referral',
+                onTap: () => unawaited(context.push(AppRoutes.referral)),
+              ),
+            ].animate(interval: 50.ms, delay: 220.ms).fadeIn(duration: 280.ms).slideX(begin: 0.05, end: 0, duration: 280.ms),
             const SizedBox(height: 20),
 
-            const _SectionHeader(label: 'Account'),
-            _MenuItem(
-              icon: Icons.history_rounded,
-              label: 'Activity Log',
-              onTap: () => unawaited(context.push(AppRoutes.activity)),
-            ),
-            _MenuItem(
-              icon: Icons.settings_outlined,
-              label: 'Settings',
-              onTap: () => unawaited(context.push(AppRoutes.settings)),
-            ),
-            _MenuItem(
-              icon: Icons.logout_rounded,
-              label: 'Sign Out',
-              color: AppColors.error,
-              onTap: () => _confirmLogout(context, ref),
-            ),
+            // Account section
+            const _SectionHeader(label: 'Account')
+                .animate(delay: 340.ms)
+                .fadeIn(duration: 280.ms),
+            ...[
+              _MenuItem(
+                icon: Icons.history_rounded,
+                label: 'Activity Log',
+                onTap: () => unawaited(context.push(AppRoutes.activity)),
+              ),
+              _MenuItem(
+                icon: Icons.settings_outlined,
+                label: 'Settings',
+                onTap: () => unawaited(context.push(AppRoutes.settings)),
+              ),
+              _MenuItem(
+                icon: Icons.logout_rounded,
+                label: 'Sign Out',
+                color: AppColors.error,
+                onTap: () => _confirmLogout(context, ref),
+              ),
+            ].animate(interval: 50.ms, delay: 360.ms).fadeIn(duration: 280.ms).slideX(begin: 0.05, end: 0, duration: 280.ms),
             const SizedBox(height: 32),
           ],
         ),
@@ -187,8 +199,10 @@ class _MenuItem extends StatelessWidget {
         ),
         child: Icon(icon, size: 18, color: itemColor),
       ),
-      title:
-          Text(label, style: AppTextStyles.bodyMd.copyWith(color: itemColor)),
+      title: Text(
+        label,
+        style: AppTextStyles.bodyMd.copyWith(color: itemColor),
+      ),
       trailing: color == null
           ? Icon(
               Icons.chevron_right_rounded,
@@ -196,7 +210,10 @@ class _MenuItem extends StatelessWidget {
               size: 20,
             )
           : null,
-      onTap: onTap,
+      onTap: () {
+        Haptics.light();
+        onTap();
+      },
     );
   }
 }

@@ -1,4 +1,7 @@
 abstract final class AppRoutes {
+  // ── Onboarding ────────────────────────────────────────────────────────────
+  static const String onboarding = '/onboarding';
+
   // ── Auth ──────────────────────────────────────────────────────────────────
   static const String splash = '/';
   static const String login = '/login';

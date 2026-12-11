@@ -3,12 +3,14 @@ import 'package:dailycash/src/core/constants/app_spacing.dart';
 import 'package:dailycash/src/core/constants/app_text_styles.dart';
 import 'package:dailycash/src/core/navigation/app_routes.dart';
 import 'package:dailycash/src/core/providers/auth_provider.dart';
+import 'package:dailycash/src/core/utils/haptics.dart';
 import 'package:dailycash/src/shared/services/app_snackbar.dart';
 import 'package:dailycash/src/shared/utils/validators.dart';
 import 'package:dailycash/src/shared/widgets/app_button.dart';
 import 'package:dailycash/src/shared/widgets/app_text_field.dart';
 import 'dart:async';
 
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -51,8 +53,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 : _referralController.text.trim(),
           );
       if (mounted) {
-        unawaited(context.push(AppRoutes.verifyOtp,
-            extra: _emailController.text.trim().toLowerCase()));
+        unawaited(
+          context.push(
+            AppRoutes.verifyOtp,
+            extra: _emailController.text.trim().toLowerCase(),
+          ),
+        );
       }
     } catch (e) {
       if (mounted) AppSnackbar.error(context, e.toString());
@@ -82,14 +88,61 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Create account', style: AppTextStyles.h1),
+                Text('Create account', style: AppTextStyles.h1)
+                    .animate()
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.2, end: 0, duration: 350.ms),
                 const SizedBox(height: 8),
                 Text(
                   'Start managing your business finances',
                   style: AppTextStyles.bodyLg
                       .copyWith(color: context.cs.onSurfaceVariant),
-                ),
-                const SizedBox(height: 36),
+                )
+                    .animate(delay: 60.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.2, end: 0, duration: 350.ms),
+                const SizedBox(height: 14),
+                // Free trial badge
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withAlpha(15),
+                    borderRadius: BorderRadius.circular(100),
+                    border: Border.all(
+                      color: AppColors.primary.withAlpha(45),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.card_giftcard_rounded,
+                        size: 14,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '1 week free · No card required',
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+                    .animate(delay: 120.ms)
+                    .fadeIn(duration: 350.ms)
+                    .scale(
+                      begin: const Offset(0.9, 0.9),
+                      end: const Offset(1, 1),
+                      duration: 350.ms,
+                      curve: Curves.easeOut,
+                    ),
+                const SizedBox(height: 32),
                 AppTextField(
                   controller: _nameController,
                   label: 'Full name',
@@ -99,7 +152,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   prefixIcon:
                       const Icon(Icons.person_outline_rounded, size: 20),
                   validator: Validators.fullName,
-                ),
+                )
+                    .animate(delay: 180.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.15, end: 0, duration: 350.ms),
                 AppSpacing.gapBase,
                 AppTextField(
                   controller: _emailController,
@@ -109,7 +165,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   textInputAction: TextInputAction.next,
                   prefixIcon: const Icon(Icons.mail_outline_rounded, size: 20),
                   validator: Validators.email,
-                ),
+                )
+                    .animate(delay: 230.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.15, end: 0, duration: 350.ms),
                 AppSpacing.gapBase,
                 AppTextField(
                   controller: _passwordController,
@@ -130,7 +189,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         setState(() => _obscurePassword = !_obscurePassword),
                   ),
                   validator: Validators.password,
-                ),
+                )
+                    .animate(delay: 280.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.15, end: 0, duration: 350.ms),
                 AppSpacing.gapBase,
                 AppTextField(
                   controller: _referralController,
@@ -139,13 +201,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   textInputAction: TextInputAction.done,
                   prefixIcon: const Icon(Icons.card_giftcard_rounded, size: 20),
                   onSubmitted: (_) => _register(),
-                ),
+                )
+                    .animate(delay: 320.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.15, end: 0, duration: 350.ms),
                 const SizedBox(height: 32),
                 AppButton(
                   label: 'Create account',
                   onPressed: _register,
                   isLoading: _isLoading,
-                ),
+                )
+                    .animate(delay: 360.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.15, end: 0, duration: 350.ms),
                 const SizedBox(height: 24),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -156,7 +224,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           .copyWith(color: context.cs.onSurfaceVariant),
                     ),
                     GestureDetector(
-                      onTap: () => context.pop(),
+                      onTap: () {
+                        Haptics.light();
+                        context.pop();
+                      },
                       child: Text(
                         'Sign in',
                         style: AppTextStyles.labelMd
@@ -164,7 +235,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                     ),
                   ],
-                ),
+                ).animate(delay: 400.ms).fadeIn(duration: 350.ms),
               ],
             ),
           ),

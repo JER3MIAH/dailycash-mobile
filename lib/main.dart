@@ -12,6 +12,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Hive.initFlutter();
+  await Hive.openBox<dynamic>('prefs');
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,

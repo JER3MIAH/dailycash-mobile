@@ -1,5 +1,6 @@
 import 'package:dailycash/src/core/constants/app_colors.dart';
 import 'package:dailycash/src/core/constants/app_text_styles.dart';
+import 'package:dailycash/src/core/utils/haptics.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,25 +11,30 @@ class ShellScreen extends StatelessWidget {
 
   static const _tabs = [
     _NavTab(
-        icon: Icons.home_outlined,
-        activeIcon: Icons.home_rounded,
-        label: 'Home'),
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home_rounded,
+      label: 'Home',
+    ),
     _NavTab(
-        icon: Icons.swap_vert_outlined,
-        activeIcon: Icons.swap_vert_rounded,
-        label: 'Transactions'),
+      icon: Icons.swap_vert_outlined,
+      activeIcon: Icons.swap_vert_rounded,
+      label: 'Transactions',
+    ),
     _NavTab(
-        icon: Icons.people_outline_rounded,
-        activeIcon: Icons.people_rounded,
-        label: 'Debts'),
+      icon: Icons.people_outline_rounded,
+      activeIcon: Icons.people_rounded,
+      label: 'Debts',
+    ),
     _NavTab(
-        icon: Icons.bar_chart_outlined,
-        activeIcon: Icons.bar_chart_rounded,
-        label: 'Analytics'),
+      icon: Icons.bar_chart_outlined,
+      activeIcon: Icons.bar_chart_rounded,
+      label: 'Analytics',
+    ),
     _NavTab(
-        icon: Icons.grid_view_outlined,
-        activeIcon: Icons.grid_view_rounded,
-        label: 'More'),
+      icon: Icons.grid_view_outlined,
+      activeIcon: Icons.grid_view_rounded,
+      label: 'More',
+    ),
   ];
 
   @override
@@ -51,15 +57,22 @@ class ShellScreen extends StatelessWidget {
                 final tab = _tabs[i];
                 return Expanded(
                   child: InkWell(
-                    onTap: () => shell.goBranch(
-                      i,
-                      initialLocation: i == shell.currentIndex,
-                    ),
+                    onTap: () {
+                      Haptics.selection();
+                      shell.goBranch(
+                        i,
+                        initialLocation: i == shell.currentIndex,
+                      );
+                    },
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 150),
+                          transitionBuilder: (child, anim) => ScaleTransition(
+                            scale: anim,
+                            child: child,
+                          ),
                           child: Icon(
                             selected ? tab.activeIcon : tab.icon,
                             key: ValueKey(selected),
@@ -70,8 +83,8 @@ class ShellScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          tab.label,
+                        AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 150),
                           style: AppTextStyles.navLabel.copyWith(
                             color: selected
                                 ? AppColors.primary
@@ -79,6 +92,7 @@ class ShellScreen extends StatelessWidget {
                             fontWeight:
                                 selected ? FontWeight.w600 : FontWeight.w500,
                           ),
+                          child: Text(tab.label),
                         ),
                       ],
                     ),

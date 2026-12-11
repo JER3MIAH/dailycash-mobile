@@ -1,5 +1,7 @@
 import 'package:dailycash/src/core/navigation/app_routes.dart';
 import 'package:dailycash/src/core/providers/auth_provider.dart';
+import 'package:dailycash/src/features/onboarding/screens/onboarding_screen.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:dailycash/src/features/auth/screens/forgot_password_screen.dart';
 import 'package:dailycash/src/features/auth/screens/login_screen.dart';
 import 'package:dailycash/src/features/auth/screens/register_screen.dart';
@@ -36,8 +38,16 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: AppRoutes.splash,
     debugLogDiagnostics: true,
     redirect: (context, state) {
-      final authStatus = ref.read(authProvider).status;
+      final onboardingSeen =
+          Hive.box<dynamic>('prefs').get('onboarding_seen', defaultValue: false)
+              as bool;
       final location = state.uri.path;
+
+      if (!onboardingSeen) {
+        return location == AppRoutes.onboarding ? null : AppRoutes.onboarding;
+      }
+
+      final authStatus = ref.read(authProvider).status;
 
       final isAuthRoute = location.startsWith('/login') ||
           location.startsWith('/register') ||
@@ -67,6 +77,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
     },
     routes: [
+      // ── Onboarding ────────────────────────────────────────────────────────
+      GoRoute(
+        path: AppRoutes.onboarding,
+        builder: (_, __) => const OnboardingScreen(),
+      ),
+
       // ── Auth ──────────────────────────────────────────────────────────────
       GoRoute(
         path: AppRoutes.splash,

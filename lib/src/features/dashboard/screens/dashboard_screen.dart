@@ -3,6 +3,7 @@ import 'package:dailycash/src/core/constants/app_spacing.dart';
 import 'package:dailycash/src/core/constants/app_text_styles.dart';
 import 'package:dailycash/src/core/navigation/app_routes.dart';
 import 'package:dailycash/src/core/providers/auth_provider.dart';
+import 'package:dailycash/src/core/utils/haptics.dart';
 import 'package:dailycash/src/features/dashboard/data/models/dashboard_models.dart';
 import 'package:dailycash/src/features/dashboard/data/providers/dashboard_providers.dart';
 import 'package:dailycash/src/features/transactions/data/models/transaction_models.dart';
@@ -11,6 +12,7 @@ import 'package:dailycash/src/shared/utils/format_utils.dart';
 import 'package:dailycash/src/shared/widgets/app_card.dart';
 import 'package:dailycash/src/shared/widgets/app_empty_state.dart';
 import 'package:dailycash/src/shared/widgets/app_loading.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -71,7 +73,10 @@ class DashboardScreen extends ConsumerWidget {
               // ── Summary card ─────────────────────────────────────────
               SliverToBoxAdapter(
                 child: summaryAsync.when(
-                  data: (summary) => _SummaryCard(summary: summary),
+                  data: (summary) => _SummaryCard(summary: summary)
+                      .animate()
+                      .fadeIn(duration: 350.ms)
+                      .slideY(begin: 0.08, end: 0, duration: 350.ms),
                   loading: () => const Padding(
                     padding: EdgeInsets.all(AppSpacing.base),
                     child: AppShimmerBox(width: double.infinity, height: 180),
@@ -89,7 +94,10 @@ class DashboardScreen extends ConsumerWidget {
                     AppSpacing.base,
                     0,
                   ),
-                  child: _QuickActions(),
+                  child: _QuickActions()
+                      .animate(delay: 120.ms)
+                      .fadeIn(duration: 350.ms)
+                      .slideY(begin: 0.08, end: 0, duration: 350.ms),
                 ),
               ),
 
@@ -115,7 +123,7 @@ class DashboardScreen extends ConsumerWidget {
                         ),
                       ),
                     ],
-                  ),
+                  ).animate(delay: 180.ms).fadeIn(duration: 300.ms),
                 ),
               ),
 
@@ -139,7 +147,10 @@ class DashboardScreen extends ConsumerWidget {
                             const Divider(height: 1, indent: 56),
                         itemBuilder: (context, i) => _TransactionTile(
                           item: summary.recentTransactions[i],
-                        ),
+                        )
+                            .animate(delay: (220 + i * 50).ms)
+                            .fadeIn(duration: 280.ms)
+                            .slideX(begin: 0.04, end: 0, duration: 280.ms),
                       ),
                 loading: () => SliverToBoxAdapter(
                   child: Padding(
@@ -182,7 +193,10 @@ class DashboardScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'dashboard_fab',
-        onPressed: () => context.push(AppRoutes.addTransaction),
+        onPressed: () {
+          Haptics.medium();
+          context.push(AppRoutes.addTransaction);
+        },
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add_rounded, color: Colors.white),
       ),
@@ -379,7 +393,10 @@ class _QuickAction extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          Haptics.light();
+          onTap();
+        },
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),

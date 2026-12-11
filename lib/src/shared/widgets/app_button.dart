@@ -1,5 +1,6 @@
 import 'package:dailycash/src/core/constants/app_colors.dart';
 import 'package:dailycash/src/core/constants/app_text_styles.dart';
+import 'package:dailycash/src/core/utils/haptics.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum AppButtonVariant { primary, outlined, ghost, danger }
@@ -26,12 +27,25 @@ class AppButton extends StatelessWidget {
   final AppButtonSize size;
   final bool expand;
 
+  VoidCallback? _withHaptics(VoidCallback? cb) {
+    if (cb == null) return null;
+    return () {
+      if (variant == AppButtonVariant.danger) {
+        Haptics.medium();
+      } else {
+        Haptics.light();
+      }
+      cb();
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final height = size == AppButtonSize.large ? 52.0 : 44.0;
     final textStyle = size == AppButtonSize.large
         ? AppTextStyles.buttonLg
         : AppTextStyles.buttonMd;
+    final effectiveOnPressed = isLoading ? null : _withHaptics(onPressed);
 
     return SizedBox(
       height: height,
@@ -39,7 +53,7 @@ class AppButton extends StatelessWidget {
       child: switch (variant) {
         AppButtonVariant.primary => _PrimaryButton(
             label: label,
-            onPressed: isLoading ? null : onPressed,
+            onPressed: effectiveOnPressed,
             isLoading: isLoading,
             icon: icon,
             trailingIcon: trailingIcon,
@@ -47,21 +61,21 @@ class AppButton extends StatelessWidget {
           ),
         AppButtonVariant.outlined => _OutlinedButton(
             label: label,
-            onPressed: isLoading ? null : onPressed,
+            onPressed: effectiveOnPressed,
             isLoading: isLoading,
             icon: icon,
             textStyle: textStyle,
           ),
         AppButtonVariant.ghost => _GhostButton(
             label: label,
-            onPressed: isLoading ? null : onPressed,
+            onPressed: effectiveOnPressed,
             isLoading: isLoading,
             icon: icon,
             textStyle: textStyle,
           ),
         AppButtonVariant.danger => _DangerButton(
             label: label,
-            onPressed: isLoading ? null : onPressed,
+            onPressed: effectiveOnPressed,
             isLoading: isLoading,
             textStyle: textStyle,
           ),

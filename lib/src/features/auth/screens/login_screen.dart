@@ -3,10 +3,12 @@ import 'package:dailycash/src/core/constants/app_spacing.dart';
 import 'package:dailycash/src/core/constants/app_text_styles.dart';
 import 'package:dailycash/src/core/navigation/app_routes.dart';
 import 'package:dailycash/src/core/providers/auth_provider.dart';
+import 'package:dailycash/src/core/utils/haptics.dart';
 import 'package:dailycash/src/shared/services/app_snackbar.dart';
 import 'package:dailycash/src/shared/utils/validators.dart';
 import 'package:dailycash/src/shared/widgets/app_button.dart';
 import 'package:dailycash/src/shared/widgets/app_text_field.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -71,16 +73,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     color: AppColors.primary,
                     size: 28,
                   ),
-                ),
+                )
+                    .animate()
+                    .scale(
+                      begin: const Offset(0.6, 0.6),
+                      end: const Offset(1, 1),
+                      duration: 500.ms,
+                      curve: Curves.elasticOut,
+                    )
+                    .fadeIn(duration: 300.ms),
                 const SizedBox(height: 28),
-                Text('Welcome back', style: AppTextStyles.h1),
+                Text('Welcome back', style: AppTextStyles.h1)
+                    .animate(delay: 100.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.2, end: 0, duration: 350.ms),
                 const SizedBox(height: 8),
                 Text(
                   'Sign in to your DailyCash account',
                   style: AppTextStyles.bodyLg.copyWith(
                     color: context.cs.onSurfaceVariant,
                   ),
-                ),
+                )
+                    .animate(delay: 160.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.2, end: 0, duration: 350.ms),
                 const SizedBox(height: 40),
                 AppTextField(
                   controller: _emailController,
@@ -90,7 +106,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   textInputAction: TextInputAction.next,
                   prefixIcon: const Icon(Icons.mail_outline_rounded, size: 20),
                   validator: Validators.email,
-                ),
+                ).animate(delay: 220.ms).fadeIn(duration: 350.ms).slideY(begin: 0.15, end: 0, duration: 350.ms),
                 AppSpacing.gapBase,
                 AppTextField(
                   controller: _passwordController,
@@ -112,12 +128,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   validator: Validators.password,
                   onSubmitted: (_) => _login(),
-                ),
+                ).animate(delay: 280.ms).fadeIn(duration: 350.ms).slideY(begin: 0.15, end: 0, duration: 350.ms),
                 const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () => context.push(AppRoutes.forgotPassword),
+                    onPressed: () {
+                      Haptics.light();
+                      context.push(AppRoutes.forgotPassword);
+                    },
                     child: Text(
                       'Forgot password?',
                       style: AppTextStyles.labelMd.copyWith(
@@ -125,13 +144,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                   ),
-                ),
+                ).animate(delay: 320.ms).fadeIn(duration: 350.ms),
                 const SizedBox(height: 24),
                 AppButton(
                   label: 'Sign in',
                   onPressed: _login,
                   isLoading: _isLoading,
-                ),
+                ).animate(delay: 360.ms).fadeIn(duration: 350.ms).slideY(begin: 0.15, end: 0, duration: 350.ms),
                 const SizedBox(height: 32),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -143,7 +162,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     GestureDetector(
-                      onTap: () => context.push(AppRoutes.register),
+                      onTap: () {
+                        Haptics.light();
+                        context.push(AppRoutes.register);
+                      },
                       child: Text(
                         'Sign up',
                         style: AppTextStyles.labelMd.copyWith(
@@ -152,7 +174,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                   ],
-                ),
+                ).animate(delay: 400.ms).fadeIn(duration: 350.ms),
               ],
             ),
           ),
