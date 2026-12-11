@@ -2,6 +2,7 @@ import 'package:dailycash/src/core/constants/app_colors.dart';
 import 'package:dailycash/src/core/constants/app_spacing.dart';
 import 'package:dailycash/src/core/constants/app_text_styles.dart';
 import 'package:dailycash/src/core/navigation/app_routes.dart';
+import 'package:dailycash/src/core/utils/haptics.dart';
 import 'package:dailycash/src/features/transactions/data/models/transaction_models.dart';
 import 'package:dailycash/src/features/transactions/data/providers/transactions_providers.dart';
 import 'package:dailycash/src/features/transactions/widgets/transaction_detail_sheet.dart';
@@ -9,6 +10,7 @@ import 'package:dailycash/src/shared/services/app_snackbar.dart';
 import 'package:dailycash/src/shared/utils/format_utils.dart';
 import 'package:dailycash/src/shared/widgets/app_empty_state.dart';
 import 'package:dailycash/src/shared/widgets/app_loading.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -27,7 +29,10 @@ class TransactionsScreen extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.filter_list_rounded),
-            onPressed: () => _showFilterSheet(context, ref, filter),
+            onPressed: () {
+              Haptics.light();
+              _showFilterSheet(context, ref, filter);
+            },
           ),
         ],
       ),
@@ -100,7 +105,10 @@ class TransactionsScreen extends ConsumerWidget {
                               _delete(context, ref, data.transactions[i].id),
                           onMutated: () =>
                               ref.invalidate(transactionsProvider(filter)),
-                        ),
+                        )
+                            .animate(delay: (i * 40).ms)
+                            .fadeIn(duration: 260.ms)
+                            .slideX(begin: 0.04, end: 0, duration: 260.ms),
                       ),
                     ),
               loading: () => const AppLoading(),
@@ -114,7 +122,10 @@ class TransactionsScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton(
         heroTag: 'transactions_fab',
-        onPressed: () => context.push(AppRoutes.addTransaction),
+        onPressed: () {
+          Haptics.medium();
+          context.push(AppRoutes.addTransaction);
+        },
         backgroundColor: AppColors.primary,
         child: const Icon(Icons.add_rounded, color: Colors.white),
       ),
@@ -167,7 +178,10 @@ class _FilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final activeColor = color ?? AppColors.primary;
     return GestureDetector(
-      onTap: onTap,
+      onTap: () {
+        Haptics.selection();
+        onTap();
+      },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -242,17 +256,20 @@ class _TransactionTile extends ConsumerWidget {
           horizontal: AppSpacing.base,
           vertical: AppSpacing.xs,
         ),
-        onTap: () => showTransactionDetailSheet(
-          context,
-          ref,
-          editData: TransactionEditData.fromModel(transaction),
-          isIncome: isIncome,
-          amount: transaction.amount,
-          charge: transaction.charge,
-          createdAt: transaction.createdAt,
-          recordedBy: transaction.recordedBy,
-          onMutated: onMutated,
-        ),
+        onTap: () {
+          Haptics.light();
+          showTransactionDetailSheet(
+            context,
+            ref,
+            editData: TransactionEditData.fromModel(transaction),
+            isIncome: isIncome,
+            amount: transaction.amount,
+            charge: transaction.charge,
+            createdAt: transaction.createdAt,
+            recordedBy: transaction.recordedBy,
+            onMutated: onMutated,
+          );
+        },
         leading: Container(
           width: 40,
           height: 40,
@@ -320,6 +337,7 @@ class _FilterSheet extends StatelessWidget {
                 final selected = current.category == c;
                 return GestureDetector(
                   onTap: () {
+                    Haptics.selection();
                     ref.read(transactionFilterProvider.notifier).state =
                         TransactionFilter(
                       direction: current.direction,

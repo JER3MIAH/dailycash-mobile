@@ -6,6 +6,7 @@ import 'package:dailycash/src/core/constants/app_spacing.dart';
 import 'package:dailycash/src/core/constants/app_text_styles.dart';
 import 'package:dailycash/src/core/providers/auth_provider.dart';
 import 'package:dailycash/src/core/providers/theme_provider.dart';
+import 'package:dailycash/src/core/utils/haptics.dart';
 import 'package:dailycash/src/shared/services/app_dialog.dart';
 import 'package:dailycash/src/shared/services/app_snackbar.dart';
 import 'package:dailycash/src/shared/utils/format_utils.dart';
@@ -293,7 +294,10 @@ class _SettingsTile extends StatelessWidget {
               size: 20,
             )
           : null,
-      onTap: onTap,
+      onTap: () {
+        Haptics.light();
+        onTap();
+      },
     );
   }
 }
