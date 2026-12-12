@@ -150,18 +150,22 @@ class MoreScreen extends ConsumerWidget {
               _MenuItem(
                 icon: Icons.description_outlined,
                 label: 'Terms of Service',
-                onTap: () => unawaited(launchUrl(
-                  Uri.parse(AppLinks.termsOfService),
-                  mode: LaunchMode.externalApplication,
-                ),),
+                onTap: () => unawaited(
+                  launchUrl(
+                    Uri.parse(AppLinks.termsOfService),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
               ),
               _MenuItem(
                 icon: Icons.privacy_tip_outlined,
                 label: 'Privacy Policy',
-                onTap: () => unawaited(launchUrl(
-                  Uri.parse(AppLinks.privacyPolicy),
-                  mode: LaunchMode.externalApplication,
-                ),),
+                onTap: () => unawaited(
+                  launchUrl(
+                    Uri.parse(AppLinks.privacyPolicy),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
               ),
             ]
                 .animate(interval: 40.ms, delay: 450.ms)

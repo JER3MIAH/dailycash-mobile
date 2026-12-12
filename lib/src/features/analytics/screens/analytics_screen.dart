@@ -32,39 +32,39 @@ class AnalyticsScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(AppSpacing.base),
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Period selector ────────────────────────────────────────
-            _PeriodSelector(
-              current: period,
-              onChanged: (p) =>
-                  ref.read(analyticsPeriodProvider.notifier).state = p,
-            ),
-            const SizedBox(height: 20),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Period selector ────────────────────────────────────────
+              _PeriodSelector(
+                current: period,
+                onChanged: (p) =>
+                    ref.read(analyticsPeriodProvider.notifier).state = p,
+              ),
+              const SizedBox(height: 20),
 
-            // ── Summary cards ──────────────────────────────────────────
-            summaryAsync.when(
-              data: (s) => _SummaryRow(summary: s),
-              loading: () =>
-                  const AppShimmerBox(width: double.infinity, height: 90),
-              error: (e, _) => _ErrorTile(message: e.toString()),
-            ),
-            const SizedBox(height: 24),
+              // ── Summary cards ──────────────────────────────────────────
+              summaryAsync.when(
+                data: (s) => _SummaryRow(summary: s),
+                loading: () =>
+                    const AppShimmerBox(width: double.infinity, height: 90),
+                error: (e, _) => _ErrorTile(message: e.toString()),
+              ),
+              const SizedBox(height: 24),
 
-            // ── Bar chart ─────────────────────────────────────────────
-            Text('Income vs Expense', style: AppTextStyles.labelLg),
-            const SizedBox(height: 12),
-            chartAsync.when(
-              data: (c) => c.points.isEmpty
-                  ? _EmptyChart()
-                  : _BarChart(points: c.points),
-              loading: () =>
-                  const AppShimmerBox(width: double.infinity, height: 200),
-              error: (e, _) => _ErrorTile(message: e.toString()),
-            ),
-            const SizedBox(height: 24),
-          ],
-        ),
+              // ── Bar chart ─────────────────────────────────────────────
+              Text('Income vs Expense', style: AppTextStyles.labelLg),
+              const SizedBox(height: 12),
+              chartAsync.when(
+                data: (c) => c.points.isEmpty
+                    ? _EmptyChart()
+                    : _BarChart(points: c.points),
+                loading: () =>
+                    const AppShimmerBox(width: double.infinity, height: 200),
+                error: (e, _) => _ErrorTile(message: e.toString()),
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );

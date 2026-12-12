@@ -7,7 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 // Overridden in main.dart with the real TokenStorage implementation.
 final tokenStorageProvider = Provider<TokenStorage>((ref) {
   throw UnimplementedError(
-      'tokenStorageProvider must be overridden in ProviderScope');
+    'tokenStorageProvider must be overridden in ProviderScope',
+  );
 });
 
 final apiClientProvider = Provider<ApiClient>((ref) {

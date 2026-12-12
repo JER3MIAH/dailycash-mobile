@@ -26,7 +26,9 @@ class UserModel {
         businesses:
             parseToList(json['businesses'] ?? [], BusinessModel.fromJson),
         subscription: parseToObjectOrNull(
-            json['subscription'], SubscriptionModel.fromJson),
+          json['subscription'],
+          SubscriptionModel.fromJson,
+        ),
       );
 
   final String id;

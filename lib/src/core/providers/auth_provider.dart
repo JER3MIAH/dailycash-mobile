@@ -1,4 +1,5 @@
 import 'package:dailycash/src/core/network/network_providers.dart';
+import 'package:dailycash/src/core/services/cache_service.dart';
 import 'package:dailycash/src/features/auth/data/datasources/auth_local_datasource.dart';
 import 'package:dailycash/src/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:dailycash/src/features/auth/data/models/auth_models.dart';
@@ -172,6 +173,7 @@ class AuthNotifier extends Notifier<AuthState> {
 
   Future<void> logout() async {
     await _repo.logout();
+    await CacheService.clear();
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
 

@@ -39,10 +39,8 @@ class SplashScreen extends StatelessWidget {
             Text(
               'DailyCash',
               style: AppTextStyles.h1.copyWith(color: Colors.white),
-            )
-                .animate(delay: 280.ms)
-                .fadeIn(duration: 400.ms)
-                .slideY(begin: 0.3, end: 0, duration: 400.ms, curve: Curves.easeOut),
+            ).animate(delay: 280.ms).fadeIn(duration: 400.ms).slideY(
+                begin: 0.3, end: 0, duration: 400.ms, curve: Curves.easeOut),
             const SizedBox(height: 8),
             Text(
               'Your business cashbook',

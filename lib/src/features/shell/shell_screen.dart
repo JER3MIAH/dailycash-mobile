@@ -1,10 +1,12 @@
 import 'package:dailycash/src/core/constants/app_colors.dart';
 import 'package:dailycash/src/core/constants/app_text_styles.dart';
+import 'package:dailycash/src/core/services/connectivity_service.dart';
 import 'package:dailycash/src/core/utils/haptics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-class ShellScreen extends StatelessWidget {
+class ShellScreen extends ConsumerWidget {
   const ShellScreen({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
@@ -38,7 +40,62 @@ class ShellScreen extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen<AsyncValue<bool>>(connectivityProvider, (prev, next) {
+      if (next.isLoading) return;
+      final prevOnline = prev?.valueOrNull;
+      final isOnline = next.valueOrNull ?? true;
+      if (prevOnline == isOnline) return;
+
+      final messenger = ScaffoldMessenger.of(context);
+      messenger.clearSnackBars();
+
+      if (!isOnline) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.wifi_off_rounded,
+                    color: Colors.white, size: 16),
+                const SizedBox(width: 10),
+                Text(
+                  "You're offline • showing cached data",
+                  style: AppTextStyles.caption.copyWith(color: Colors.white),
+                ),
+              ],
+            ),
+            backgroundColor: const Color(0xFF1C1C1E),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      } else if (prevOnline == false) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.wifi_rounded, color: Colors.white, size: 16),
+                const SizedBox(width: 10),
+                Text(
+                  'Back online',
+                  style: AppTextStyles.caption.copyWith(color: Colors.white),
+                ),
+              ],
+            ),
+            backgroundColor: AppColors.income,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 3),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      }
+    });
+
     return Scaffold(
       body: shell,
       bottomNavigationBar: Container(

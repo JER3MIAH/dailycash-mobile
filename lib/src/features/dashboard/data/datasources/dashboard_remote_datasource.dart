@@ -23,8 +23,9 @@ class DashboardRemoteDatasource {
             ? json
             : (json as Map<String, dynamic>)['data'] ?? json;
         return (raw as List<dynamic>)
-            .map((e) =>
-                RecentTransactionItem.fromJson(e as Map<String, dynamic>))
+            .map(
+              (e) => RecentTransactionItem.fromJson(e as Map<String, dynamic>),
+            )
             .toList();
       },
     );

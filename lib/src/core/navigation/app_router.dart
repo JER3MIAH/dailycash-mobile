@@ -37,9 +37,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     initialLocation: AppRoutes.splash,
     debugLogDiagnostics: true,
     redirect: (context, state) {
-      final onboardingSeen =
-          Hive.box<dynamic>('prefs').get('onboarding_seen', defaultValue: false)
-              as bool;
+      final onboardingSeen = Hive.box<dynamic>('prefs')
+          .get('onboarding_seen', defaultValue: false) as bool;
       final location = state.uri.path;
 
       if (!onboardingSeen) {

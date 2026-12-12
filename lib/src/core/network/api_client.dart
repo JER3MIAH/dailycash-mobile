@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dailycash/src/core/network/app_exceptions.dart';
 import 'package:dailycash/src/core/network/token_storage.dart';
+import 'package:dailycash/src/core/services/cache_service.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
@@ -132,12 +133,19 @@ class ApiClient {
     Map<String, dynamic>? queryParameters,
     T Function(dynamic json)? parser,
   }) async {
+    final cacheKey = CacheService.buildKey(path, queryParameters);
     try {
       final res =
           await dio.get<dynamic>(path, queryParameters: queryParameters);
+      CacheService.put(cacheKey, res.data);
       return _parse<T>(res.data, parser);
     } on DioException catch (e) {
-      throw AppException.fromDioException(e);
+      final appEx = AppException.fromDioException(e);
+      if (appEx is NetworkException || appEx is TimeoutException) {
+        final cached = CacheService.get(cacheKey);
+        if (cached != null) return _parse<T>(cached, parser);
+      }
+      throw appEx;
     }
   }
 

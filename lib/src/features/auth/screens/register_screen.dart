@@ -133,10 +133,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ),
                     ],
                   ),
-                )
-                    .animate(delay: 120.ms)
-                    .fadeIn(duration: 350.ms)
-                    .scale(
+                ).animate(delay: 120.ms).fadeIn(duration: 350.ms).scale(
                       begin: const Offset(0.9, 0.9),
                       end: const Offset(1, 1),
                       duration: 350.ms,

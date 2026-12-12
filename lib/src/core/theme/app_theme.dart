@@ -137,12 +137,14 @@ abstract final class AppTheme {
         border: OutlineInputBorder(
           borderRadius: AppRadius.radiusMd,
           borderSide: BorderSide(
-              color: isDark ? AppColors.darkBorder : AppColors.border),
+            color: isDark ? AppColors.darkBorder : AppColors.border,
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: AppRadius.radiusMd,
           borderSide: BorderSide(
-              color: isDark ? AppColors.darkBorder : AppColors.border),
+            color: isDark ? AppColors.darkBorder : AppColors.border,
+          ),
         ),
         focusedBorder: const OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(10)),

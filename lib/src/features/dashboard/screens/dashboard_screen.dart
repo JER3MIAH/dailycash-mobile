@@ -202,7 +202,6 @@ class DashboardScreen extends ConsumerWidget {
       ),
     );
   }
-
 }
 
 class _SummaryCard extends StatelessWidget {

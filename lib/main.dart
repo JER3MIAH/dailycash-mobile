@@ -13,6 +13,7 @@ Future<void> main() async {
 
   await Hive.initFlutter();
   await Hive.openBox<dynamic>('prefs');
+  await Hive.openBox<dynamic>('cache');
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,

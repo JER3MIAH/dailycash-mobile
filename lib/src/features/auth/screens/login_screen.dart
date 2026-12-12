@@ -106,7 +106,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   textInputAction: TextInputAction.next,
                   prefixIcon: const Icon(Icons.mail_outline_rounded, size: 20),
                   validator: Validators.email,
-                ).animate(delay: 220.ms).fadeIn(duration: 350.ms).slideY(begin: 0.15, end: 0, duration: 350.ms),
+                )
+                    .animate(delay: 220.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.15, end: 0, duration: 350.ms),
                 AppSpacing.gapBase,
                 AppTextField(
                   controller: _passwordController,
@@ -128,7 +131,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   validator: Validators.password,
                   onSubmitted: (_) => _login(),
-                ).animate(delay: 280.ms).fadeIn(duration: 350.ms).slideY(begin: 0.15, end: 0, duration: 350.ms),
+                )
+                    .animate(delay: 280.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.15, end: 0, duration: 350.ms),
                 const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerRight,
@@ -150,7 +156,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   label: 'Sign in',
                   onPressed: _login,
                   isLoading: _isLoading,
-                ).animate(delay: 360.ms).fadeIn(duration: 350.ms).slideY(begin: 0.15, end: 0, duration: 350.ms),
+                )
+                    .animate(delay: 360.ms)
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.15, end: 0, duration: 350.ms),
                 const SizedBox(height: 32),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
