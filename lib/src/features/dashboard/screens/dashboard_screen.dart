@@ -43,27 +43,27 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                   child: Row(
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _greeting(),
-                              style: AppTextStyles.bodyMd.copyWith(
-                                color: context.cs.onSurfaceVariant,
-                              ),
-                            ),
-                            Text(
-                              user?.name.split(' ').first ?? 'there',
-                              style: AppTextStyles.h2,
-                            ),
-                          ],
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withAlpha(15),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.store_outlined,
+                          color: AppColors.primary,
+                          size: 20,
                         ),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.notifications_outlined),
-                        onPressed: () {},
-                        color: context.cs.onSurfaceVariant,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          user?.businesses.firstOrNull?.name ?? 'Dashboard',
+                          style: AppTextStyles.h2,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
@@ -203,12 +203,6 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  String _greeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning,';
-    if (hour < 17) return 'Good afternoon,';
-    return 'Good evening,';
-  }
 }
 
 class _SummaryCard extends StatelessWidget {
