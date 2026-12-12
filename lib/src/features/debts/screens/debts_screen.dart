@@ -51,10 +51,10 @@ class DebtsScreen extends ConsumerWidget {
                 const SizedBox(width: 8),
                 _Chip(
                   label: 'Cleared',
-                  selected: filter.status == 'PAID',
+                  selected: filter.status == 'CLEARED',
                   color: AppColors.income,
                   onTap: () => ref.read(debtFilterProvider.notifier).state =
-                      const DebtFilter(status: 'PAID'),
+                      const DebtFilter(status: 'CLEARED'),
                 ),
               ],
             ),

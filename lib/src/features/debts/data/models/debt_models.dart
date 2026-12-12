@@ -58,7 +58,7 @@ class DebtModel {
 
   static DebtStatus _parseStatus(String value) => switch (value) {
         'PARTIAL' => DebtStatus.partial,
-        'PAID' => DebtStatus.paid,
+        'CLEARED' => DebtStatus.paid,
         'OVERDUE' => DebtStatus.overdue,
         'WRITTEN_OFF' => DebtStatus.writtenOff,
         _ => DebtStatus.pending,
