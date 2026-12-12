@@ -156,6 +156,8 @@ class TransactionsScreen extends ConsumerWidget {
   ) {
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (ctx) => _FilterSheet(current: current, ref: ref),
     );
   }
@@ -319,15 +321,17 @@ class _FilterSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, AppSpacing.xl, 0, AppSpacing.xl),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.base,
+        AppSpacing.xl,
+        AppSpacing.base,
+        AppSpacing.xl,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
-            child: Text('Filter by Category', style: AppTextStyles.h4),
-          ),
+          Text('Filter by Category', style: AppTextStyles.h4),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,

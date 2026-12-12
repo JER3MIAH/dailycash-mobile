@@ -54,9 +54,9 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
   double get _amountPaidNaira =>
       double.tryParse(_amountPaidController.text.replaceAll(',', '')) ?? 0;
 
-  int get _debtBalanceKobo {
-    final debt = (_amountNaira - _amountPaidNaira) * 100;
-    return debt.round().clamp(0, (_amountNaira * 100).round());
+  int get _debtBalance {
+    final debt = _amountNaira - _amountPaidNaira;
+    return debt.round().clamp(0, _amountNaira.round());
   }
 
   bool get _fullyPaid => _amountNaira > 0 && _amountPaidNaira >= _amountNaira;
@@ -72,10 +72,10 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       _category = edit.category;
       _paymentMethod = edit.paymentMethod;
       _date = edit.date;
-      _amountController.text = _koboToStr(edit.amount);
-      if (edit.charge > 0) _chargeController.text = _koboToStr(edit.charge);
+      _amountController.text = edit.amount.toString();
+      if (edit.charge > 0) _chargeController.text = edit.charge.toString();
       if (edit.costOfGoods > 0) {
-        _costOfGoodsController.text = _koboToStr(edit.costOfGoods);
+        _costOfGoodsController.text = edit.costOfGoods.toString();
       }
       _descriptionController.text = edit.description;
       final today = DateTime.now();
@@ -90,9 +90,6 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
     _amountController.addListener(() => setState(() {}));
     _amountPaidController.addListener(() => setState(() {}));
   }
-
-  static String _koboToStr(int kobo) =>
-      (kobo / 100).toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '');
 
   @override
   void dispose() {
@@ -139,13 +136,13 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
       return;
     }
 
-    final amountKobo = (_amountNaira * 100).round();
+    final amount = _amountNaira.round();
     final chargeNaira =
         double.tryParse(_chargeController.text.replaceAll(',', '')) ?? 0;
-    final chargeKobo = (chargeNaira * 100).round();
+    final charge = chargeNaira.round();
     final cogNaira =
         double.tryParse(_costOfGoodsController.text.replaceAll(',', '')) ?? 0;
-    final cogKobo = (cogNaira * 100).round();
+    final cog = cogNaira.round();
 
     setState(() => _isLoading = true);
     try {
@@ -154,13 +151,13 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               widget.editData!.id,
               UpdateTransactionRequest(
                 direction: _direction,
-                amount: amountKobo,
+                amount: amount,
                 category: _category!,
                 paymentMethod: _paymentMethod,
                 date: _date,
                 description: _descriptionController.text.trim(),
-                charge: _isPosLike ? chargeKobo : 0,
-                costOfGoods: cogKobo,
+                charge: _isPosLike ? charge : 0,
+                costOfGoods: cog,
               ),
             );
         if (!mounted) return;
@@ -176,22 +173,22 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
         return;
       }
 
-      final amountPaidKobo = (_amountPaidNaira * 100).round();
-      final debtBalance = (amountKobo - amountPaidKobo).clamp(0, amountKobo);
+      final amountPaid = _amountPaidNaira.round();
+      final debtBalance = (amount - amountPaid).clamp(0, amount);
       final isCreditDebt = _isCreditSale && debtBalance > 0;
 
       final tx = await ref.read(transactionMutationProvider.notifier).create(
             CreateTransactionRequest(
               direction: _direction,
-              amount: amountKobo,
+              amount: amount,
               category: _category!,
               paymentMethod: _paymentMethod,
               date: _date,
               description: _descriptionController.text.trim(),
-              charge: _isPosLike && chargeKobo > 0 ? chargeKobo : null,
-              costOfGoods: cogKobo > 0 ? cogKobo : null,
+              charge: _isPosLike && charge > 0 ? charge : null,
+              costOfGoods: cog > 0 ? cog : null,
               isCredit: _isCreditSale ? true : null,
-              amountPaid: isCreditDebt ? amountPaidKobo : null,
+              amountPaid: isCreditDebt ? amountPaid : null,
               contactName:
                   _isCreditSale ? _customerNameController.text.trim() : null,
               contactPhone: _isCreditSale &&
@@ -489,7 +486,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
                   const SizedBox(height: 16),
                   _CreditSaleSection(
                     isCredit: _isCreditSale,
-                    debtBalanceKobo: _debtBalanceKobo,
+                    debtBalanceKobo: _debtBalance,
                     fullyPaid: _fullyPaid,
                     hasAmount: _amountNaira > 0,
                     amountPaidController: _amountPaidController,
@@ -512,7 +509,7 @@ class _AddTransactionScreenState extends ConsumerState<AddTransactionScreen> {
               AppButton(
                 label: _isEditing
                     ? 'Save Changes'
-                    : (_isCreditSale && _debtBalanceKobo > 0)
+                    : (_isCreditSale && _debtBalance > 0)
                         ? 'Record Sale & Debt'
                         : 'Save Transaction',
                 onPressed: _submit,

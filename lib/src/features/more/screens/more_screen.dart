@@ -880,9 +880,11 @@ class _SubscriptionCard extends StatelessWidget {
       return sub.isUnlimited ? 'Unlimited access' : 'Platform granted';
     }
     if (sub.isTrial) {
-      final days = sub.daysUntilExpiry;
-      if (days == null || days == 0) return 'Trial ended';
-      return '$days ${days == 1 ? 'day' : 'days'} left';
+      if (sub.isTrialExpired) return 'Free trial ended — subscribe to continue';
+      if (sub.currentPeriodEnd != null) {
+        return 'Free trial ends ${FormatUtils.formatDate(sub.currentPeriodEnd!)}';
+      }
+      return 'Free trial';
     }
     if (sub.isCancelled) return 'No active plan';
     if (sub.isCancelling && sub.currentPeriodEnd != null) {
@@ -1098,7 +1100,7 @@ class _SubscriptionSheetState extends ConsumerState<_SubscriptionSheet> {
           else if (sub == null ||
               sub.isCancelled ||
               adminGrantExpired ||
-              (sub.isTrial && (sub.daysUntilExpiry ?? 1) == 0))
+              (sub.isTrial && sub.isTrialExpired))
             AppButton(
               label: sub?.isTrial == true
                   ? 'Subscribe to Continue'

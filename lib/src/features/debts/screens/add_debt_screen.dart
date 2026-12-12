@@ -59,14 +59,14 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
 
     final amountStr = _amountController.text.replaceAll(',', '');
     final amountNaira = double.tryParse(amountStr) ?? 0;
-    final amountKobo = (amountNaira * 100).round();
+    final amount = amountNaira.round();
 
     setState(() => _isLoading = true);
     try {
       final debt = await ref.read(debtMutationProvider.notifier).create(
             CreateDebtRequest(
               direction: 'GIVEN',
-              amount: amountKobo,
+              amount: amount,
               contactName: _nameController.text.trim(),
               description: _descriptionController.text.trim(),
               dueDate: _dueDate,

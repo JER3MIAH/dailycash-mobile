@@ -52,9 +52,12 @@ class AppException implements Exception {
 
   static String? _extractMessage(dynamic data) {
     if (data is Map<String, dynamic>) {
-      return (data['message'] as String?) ??
-          (data['error'] as String?) ??
-          (data['detail'] as String?);
+      final msg = data['message'];
+      if (msg is String) return msg;
+      if (msg is List && msg.isNotEmpty) return msg.first.toString();
+      final err = data['error'];
+      if (err is String) return err;
+      return data['detail'] as String?;
     }
     return null;
   }

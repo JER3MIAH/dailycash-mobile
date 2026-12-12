@@ -4,28 +4,23 @@ abstract final class FormatUtils {
   static final _nairaFormatter = NumberFormat.currency(
     locale: 'en_NG',
     symbol: '₦',
-    decimalDigits: 2,
+    decimalDigits: 0,
   );
 
   static final _compactFormatter = NumberFormat.compact(locale: 'en');
 
   // ── Currency ──────────────────────────────────────────────────────────────
 
-  /// Formats kobo (smallest NGN unit) to a Naira display string.
-  /// e.g. 150000 kobo → ₦1,500.00
-  static String formatNaira(int amountKobo) {
-    return _nairaFormatter.format(amountKobo / 100);
+  static String formatNaira(int amount) {
+    return _nairaFormatter.format(amount);
   }
 
-  /// Formats a Naira value (not kobo) directly.
   static String formatNairaFromDouble(double amount) {
     return _nairaFormatter.format(amount);
   }
 
-  /// Compact format: 1500000 kobo → ₦15k
-  static String formatNairaCompact(int amountKobo) {
-    final naira = amountKobo / 100;
-    return '₦${_compactFormatter.format(naira)}';
+  static String formatNairaCompact(int amount) {
+    return '₦${_compactFormatter.format(amount)}';
   }
 
   // ── Date & time ───────────────────────────────────────────────────────────

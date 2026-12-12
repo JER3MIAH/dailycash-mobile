@@ -39,10 +39,10 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
 
     final amountStr = _amountController.text.replaceAll(',', '');
     final amountNaira = double.tryParse(amountStr) ?? 0;
-    final amountKobo = (amountNaira * 100).round();
+    final amount = amountNaira.round();
 
     final balance = widget.debt.balance;
-    if (amountKobo > balance) {
+    if (amount > balance) {
       AppSnackbar.error(
         context,
         'Amount exceeds balance of ${FormatUtils.formatNaira(balance)}',
@@ -54,7 +54,7 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
     try {
       final updated = await ref.read(debtMutationProvider.notifier).repay(
             widget.debt.id,
-            RecordRepaymentRequest(amount: amountKobo),
+            RecordRepaymentRequest(amount: amount),
           );
 
       if (!mounted) return;
@@ -171,8 +171,7 @@ class _RecordPaymentScreenState extends ConsumerState<RecordPaymentScreen> {
 
             // ── Full amount shortcut ──────────────────────────────────
             GestureDetector(
-              onTap: () => _amountController.text =
-                  (debt.balance / 100).toStringAsFixed(2),
+              onTap: () => _amountController.text = debt.balance.toString(),
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,

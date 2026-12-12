@@ -107,6 +107,11 @@ class SubscriptionModel {
       currentPeriodEnd != null &&
       currentPeriodEnd!.isBefore(DateTime.now());
 
+  bool get isTrialExpired =>
+      isTrial &&
+      currentPeriodEnd != null &&
+      currentPeriodEnd!.isBefore(DateTime.now());
+
   bool get isActive => status == 'ACTIVE';
   bool get isTrial => status == 'TRIAL';
   bool get isPastDue => status == 'PAST_DUE';
