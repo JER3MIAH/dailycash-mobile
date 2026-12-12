@@ -22,9 +22,16 @@ class AnalyticsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text('Analytics', style: AppTextStyles.h4),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.base),
-        child: Column(
+      body: RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: () async {
+          ref.invalidate(analyticsSummaryProvider(period));
+          ref.invalidate(analyticsChartProvider(period));
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(AppSpacing.base),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // ── Period selector ────────────────────────────────────────
@@ -57,6 +64,7 @@ class AnalyticsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
           ],
+        ),
         ),
       ),
     );

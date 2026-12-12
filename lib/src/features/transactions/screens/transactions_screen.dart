@@ -319,12 +319,15 @@ class _FilterSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.fromLTRB(0, AppSpacing.xl, 0, AppSpacing.xl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Filter by Category', style: AppTextStyles.h4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
+            child: Text('Filter by Category', style: AppTextStyles.h4),
+          ),
           const SizedBox(height: 16),
           Wrap(
             spacing: 8,
