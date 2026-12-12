@@ -5,6 +5,8 @@ import 'package:dailycash/src/core/constants/app_links.dart';
 import 'package:dailycash/src/core/constants/app_spacing.dart';
 import 'package:dailycash/src/core/constants/app_text_styles.dart';
 import 'package:dailycash/src/core/navigation/app_routes.dart';
+import 'package:dailycash/src/core/network/api_endpoints.dart';
+import 'package:dailycash/src/core/network/network_providers.dart';
 import 'package:dailycash/src/core/providers/auth_provider.dart';
 import 'package:dailycash/src/core/providers/theme_provider.dart';
 import 'package:dailycash/src/core/utils/haptics.dart';
@@ -123,6 +125,16 @@ class MoreScreen extends ConsumerWidget {
                   builder: (_) => const _ChangePasswordSheet(),
                 ),
               ),
+              _MenuItem(
+                icon: Icons.workspace_premium_outlined,
+                label: 'Subscription',
+                onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  builder: (_) => const _SubscriptionSheet(),
+                ),
+              ),
             ]
                 .animate(interval: 40.ms, delay: 280.ms)
                 .fadeIn(duration: 280.ms)
@@ -132,7 +144,7 @@ class MoreScreen extends ConsumerWidget {
             _ThemeRow(
               themeMode: themeMode,
               onChanged: (mode) =>
-                  ref.read(themeModeProvider.notifier).state = mode,
+                  ref.read(themeModeProvider.notifier).setMode(mode),
             ).animate(delay: 400.ms).fadeIn(duration: 280.ms),
             const SizedBox(height: 20),
 
@@ -775,6 +787,248 @@ class _EditBusinessSheetState extends ConsumerState<_EditBusinessSheet> {
           const SizedBox(height: 16),
         ],
       ),
+    );
+  }
+}
+
+// ── Subscription sheet ────────────────────────────────────────────────────────
+
+class _SubscriptionSheet extends ConsumerStatefulWidget {
+  const _SubscriptionSheet();
+
+  @override
+  ConsumerState<_SubscriptionSheet> createState() => _SubscriptionSheetState();
+}
+
+class _SubscriptionSheetState extends ConsumerState<_SubscriptionSheet> {
+  bool _loadingManage = false;
+  bool _loadingSync = false;
+  bool _needsSync = false;
+
+  Future<void> _openManageUrl() async {
+    setState(() => _loadingManage = true);
+    try {
+      final client = ref.read(apiClientProvider);
+      final url = await client.get<String>(
+        ApiEndpoints.subscriptionManageUrl,
+        parser: (json) {
+          if (json is String) return json;
+          final map = json as Map<String, dynamic>;
+          return (map['url'] ?? map['data'] ?? '') as String;
+        },
+      );
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+      if (mounted) setState(() => _needsSync = true);
+    } catch (e) {
+      if (mounted) AppSnackbar.error(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _loadingManage = false);
+    }
+  }
+
+  Future<void> _sync() async {
+    setState(() => _loadingSync = true);
+    try {
+      final client = ref.read(apiClientProvider);
+      await client.post<void>(ApiEndpoints.subscriptionSync);
+      await ref.read(authProvider.notifier).refreshUser();
+      if (mounted) {
+        setState(() => _needsSync = false);
+        AppSnackbar.success(context, 'Subscription updated');
+      }
+    } catch (e) {
+      if (mounted) AppSnackbar.error(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _loadingSync = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final sub = ref.watch(authProvider).user?.subscription;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.base,
+        AppSpacing.base,
+        AppSpacing.base,
+        AppSpacing.xl,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 36,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: AppSpacing.base),
+              decoration: BoxDecoration(
+                color: context.cs.outlineVariant,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text('Subscription', style: AppTextStyles.h4),
+              ),
+              if (sub != null)
+                _StatusBadge(status: sub.status),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
+
+          // Plan
+          _InfoRow(
+            icon: Icons.workspace_premium_outlined,
+            label: 'Plan',
+            value: sub != null
+                ? '${sub.planDisplayName} — ${sub.planPrice}'
+                : 'No active plan',
+          ),
+          const SizedBox(height: 14),
+
+          // Renewal / expiry date
+          if (sub?.currentPeriodEnd != null) ...[
+            _InfoRow(
+              icon: Icons.calendar_today_outlined,
+              label: sub!.periodEndLabel ?? 'Date',
+              value: FormatUtils.formatDate(sub.currentPeriodEnd!),
+            ),
+            const SizedBox(height: 14),
+          ],
+
+          // Past-due warning
+          if (sub?.isPastDue == true) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF3C7),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFF59E0B)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    size: 16,
+                    color: Color(0xFFB45309),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Your last payment failed. Paystack will retry automatically.',
+                      style: AppTextStyles.caption.copyWith(
+                        color: const Color(0xFFB45309),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.base),
+          ],
+
+          const SizedBox(height: AppSpacing.sm),
+
+          // Actions
+          if (_needsSync)
+            AppButton(
+              label: 'Sync Subscription',
+              isLoading: _loadingSync,
+              icon: Icons.sync_rounded,
+              variant: AppButtonVariant.outlined,
+              onPressed: _sync,
+            )
+          else if (sub != null &&
+              !sub.isTrial &&
+              !sub.isCancelled)
+            AppButton(
+              label: 'Manage Subscription',
+              isLoading: _loadingManage,
+              icon: Icons.open_in_new_rounded,
+              variant: AppButtonVariant.outlined,
+              onPressed: _openManageUrl,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusBadge extends StatelessWidget {
+  const _StatusBadge({required this.status});
+
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, color) = switch (status) {
+      'TRIAL' => ('Free Trial', const Color(0xFF3B82F6)),
+      'ACTIVE' => ('Active', AppColors.income),
+      'PAST_DUE' => ('Payment Due', const Color(0xFFF59E0B)),
+      'CANCELLING' => ('Cancelling', const Color(0xFFF59E0B)),
+      _ => ('Inactive', context.cs.onSurfaceVariant),
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withAlpha(20),
+        borderRadius: BorderRadius.circular(100),
+        border: Border.all(color: color.withAlpha(60)),
+      ),
+      child: Text(
+        label,
+        style: AppTextStyles.caption.copyWith(
+          color: color,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: AppColors.primary.withAlpha(15),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 18, color: AppColors.primary),
+        ),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: AppTextStyles.caption
+                  .copyWith(color: context.cs.onSurfaceVariant),
+            ),
+            Text(value, style: AppTextStyles.labelMd),
+          ],
+        ),
+      ],
     );
   }
 }

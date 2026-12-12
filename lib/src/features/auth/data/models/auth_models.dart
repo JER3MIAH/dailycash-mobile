@@ -96,12 +96,37 @@ class SubscriptionModel {
 
   bool get isActive => status == 'ACTIVE';
   bool get isTrial => status == 'TRIAL';
-  bool get isTeamPlan => plan == 'TEAM';
+  bool get isPastDue => status == 'PAST_DUE';
+  bool get isCancelling => status == 'CANCELLING';
+  bool get isCancelled => status == 'CANCELLED' || status == 'EXPIRED';
+  bool get isTeamPlan => plan == 'TEAM' || plan == 'BUSINESS';
 
   int? get daysUntilExpiry {
     if (currentPeriodEnd == null) return null;
     final days = currentPeriodEnd!.difference(DateTime.now()).inDays;
     return days >= 0 ? days : 0;
+  }
+
+  String get planDisplayName => isTeamPlan ? 'Team' : 'Solo';
+  String get planPrice => isTeamPlan ? '₦3,000/month' : '₦1,000/month';
+
+  String get statusDisplayName => switch (status) {
+        'TRIAL' => 'Free Trial',
+        'ACTIVE' => 'Active',
+        'PAST_DUE' => 'Payment Due',
+        'CANCELLING' => 'Cancelling',
+        'CANCELLED' || 'EXPIRED' => 'Inactive',
+        _ => status,
+      };
+
+  String? get periodEndLabel {
+    if (currentPeriodEnd == null) return null;
+    return switch (status) {
+      'TRIAL' => 'Trial ends',
+      'CANCELLING' => 'Access until',
+      'PAST_DUE' => 'Expires',
+      _ => 'Next renewal',
+    };
   }
 }
 
