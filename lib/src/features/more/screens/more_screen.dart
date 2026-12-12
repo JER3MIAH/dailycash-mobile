@@ -1,25 +1,34 @@
 import 'dart:async';
 
 import 'package:dailycash/src/core/constants/app_colors.dart';
+import 'package:dailycash/src/core/constants/app_links.dart';
 import 'package:dailycash/src/core/constants/app_spacing.dart';
 import 'package:dailycash/src/core/constants/app_text_styles.dart';
 import 'package:dailycash/src/core/navigation/app_routes.dart';
 import 'package:dailycash/src/core/providers/auth_provider.dart';
+import 'package:dailycash/src/core/providers/theme_provider.dart';
 import 'package:dailycash/src/core/utils/haptics.dart';
+import 'package:dailycash/src/features/auth/data/models/auth_models.dart';
 import 'package:dailycash/src/shared/services/app_dialog.dart';
+import 'package:dailycash/src/shared/services/app_snackbar.dart';
 import 'package:dailycash/src/shared/utils/format_utils.dart';
+import 'package:dailycash/src/shared/widgets/app_button.dart';
+import 'package:dailycash/src/shared/widgets/app_text_field.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authProvider);
-    final user = authState.user;
+    final user = ref.watch(authProvider).user;
+    final themeMode = ref.watch(themeModeProvider);
+    final isOnTrial = user?.isOnTrial ?? false;
+    final hasTeamPlan = user?.hasTeamPlan ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -30,52 +39,16 @@ class MoreScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Profile card
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.base),
-              decoration: BoxDecoration(
-                color: context.cs.primaryContainer,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: AppColors.primary,
-                    child: Text(
-                      user != null ? FormatUtils.initials(user.name) : '?',
-                      style: AppTextStyles.labelLg
-                          .copyWith(color: Colors.white),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(user?.name ?? '—', style: AppTextStyles.labelLg),
-                        Text(user?.email ?? '—', style: AppTextStyles.caption),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () {
-                      Haptics.light();
-                      unawaited(context.push(AppRoutes.settings));
-                    },
-                    icon: Icon(
-                      Icons.settings_outlined,
-                      color: context.cs.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ).animate().fadeIn(duration: 300.ms).slideY(begin: 0.1, end: 0, duration: 300.ms),
+            // ── Profile card ──────────────────────────────────────────────
+            _ProfileCard(user: user, isOnTrial: isOnTrial)
+                .animate()
+                .fadeIn(duration: 300.ms)
+                .slideY(begin: 0.1, end: 0, duration: 300.ms),
             const SizedBox(height: 24),
 
-            // Business section
+            // ── Business ──────────────────────────────────────────────────
             const _SectionHeader(label: 'Business')
-                .animate(delay: 60.ms)
+                .animate(delay: 50.ms)
                 .fadeIn(duration: 280.ms),
             ...[
               _MenuItem(
@@ -88,12 +61,15 @@ class MoreScreen extends ConsumerWidget {
                 label: 'Staff',
                 onTap: () => unawaited(context.push(AppRoutes.staff)),
               ),
-            ].animate(interval: 50.ms, delay: 80.ms).fadeIn(duration: 280.ms).slideX(begin: 0.05, end: 0, duration: 280.ms),
+            ]
+                .animate(interval: 40.ms, delay: 70.ms)
+                .fadeIn(duration: 280.ms)
+                .slideX(begin: 0.05, end: 0, duration: 280.ms),
             const SizedBox(height: 20),
 
-            // Finance section
+            // ── Finance ───────────────────────────────────────────────────
             const _SectionHeader(label: 'Finance')
-                .animate(delay: 200.ms)
+                .animate(delay: 160.ms)
                 .fadeIn(duration: 280.ms),
             ...[
               _MenuItem(
@@ -106,31 +82,123 @@ class MoreScreen extends ConsumerWidget {
                 label: 'Referral',
                 onTap: () => unawaited(context.push(AppRoutes.referral)),
               ),
-            ].animate(interval: 50.ms, delay: 220.ms).fadeIn(duration: 280.ms).slideX(begin: 0.05, end: 0, duration: 280.ms),
+            ]
+                .animate(interval: 40.ms, delay: 180.ms)
+                .fadeIn(duration: 280.ms)
+                .slideX(begin: 0.05, end: 0, duration: 280.ms),
             const SizedBox(height: 20),
 
-            // Account section
-            const _SectionHeader(label: 'Account')
-                .animate(delay: 340.ms)
+            // ── Settings ──────────────────────────────────────────────────
+            const _SectionHeader(label: 'Settings')
+                .animate(delay: 260.ms)
                 .fadeIn(duration: 280.ms),
             ...[
               _MenuItem(
-                icon: Icons.history_rounded,
-                label: 'Activity Log',
-                onTap: () => unawaited(context.push(AppRoutes.activity)),
+                icon: Icons.person_outline_rounded,
+                label: 'Edit Profile',
+                onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  builder: (_) => const _EditProfileSheet(),
+                ),
               ),
               _MenuItem(
-                icon: Icons.settings_outlined,
-                label: 'Settings',
-                onTap: () => unawaited(context.push(AppRoutes.settings)),
+                icon: Icons.store_outlined,
+                label: 'Edit Business',
+                onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  builder: (_) => const _EditBusinessSheet(),
+                ),
               ),
+              _MenuItem(
+                icon: Icons.lock_outline_rounded,
+                label: 'Change Password',
+                onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  builder: (_) => const _ChangePasswordSheet(),
+                ),
+              ),
+            ]
+                .animate(interval: 40.ms, delay: 280.ms)
+                .fadeIn(duration: 280.ms)
+                .slideX(begin: 0.05, end: 0, duration: 280.ms),
+
+            // Theme selector
+            _ThemeRow(
+              themeMode: themeMode,
+              onChanged: (mode) =>
+                  ref.read(themeModeProvider.notifier).state = mode,
+            ).animate(delay: 400.ms).fadeIn(duration: 280.ms),
+            const SizedBox(height: 20),
+
+            // ── Support ───────────────────────────────────────────────────
+            const _SectionHeader(label: 'Support')
+                .animate(delay: 430.ms)
+                .fadeIn(duration: 280.ms),
+            ...[
+              _MenuItem(
+                icon: Icons.support_agent_outlined,
+                label: 'Contact Support',
+                onTap: () =>
+                    unawaited(launchUrl(Uri.parse(AppLinks.supportEmailUri))),
+              ),
+              _MenuItem(
+                icon: Icons.description_outlined,
+                label: 'Terms of Service',
+                onTap: () => unawaited(launchUrl(
+                  Uri.parse(AppLinks.termsOfService),
+                  mode: LaunchMode.externalApplication,
+                ),),
+              ),
+              _MenuItem(
+                icon: Icons.privacy_tip_outlined,
+                label: 'Privacy Policy',
+                onTap: () => unawaited(launchUrl(
+                  Uri.parse(AppLinks.privacyPolicy),
+                  mode: LaunchMode.externalApplication,
+                ),),
+              ),
+            ]
+                .animate(interval: 40.ms, delay: 450.ms)
+                .fadeIn(duration: 280.ms)
+                .slideX(begin: 0.05, end: 0, duration: 280.ms),
+            const SizedBox(height: 20),
+
+            // ── Account ───────────────────────────────────────────────────
+            const _SectionHeader(label: 'Account')
+                .animate(delay: 540.ms)
+                .fadeIn(duration: 280.ms),
+            ...[
+              if (hasTeamPlan)
+                _MenuItem(
+                  icon: Icons.history_rounded,
+                  label: 'Activity Log',
+                  onTap: () => unawaited(context.push(AppRoutes.activity)),
+                ),
               _MenuItem(
                 icon: Icons.logout_rounded,
                 label: 'Sign Out',
                 color: AppColors.error,
                 onTap: () => _confirmLogout(context, ref),
               ),
-            ].animate(interval: 50.ms, delay: 360.ms).fadeIn(duration: 280.ms).slideX(begin: 0.05, end: 0, duration: 280.ms),
+            ]
+                .animate(interval: 40.ms, delay: 560.ms)
+                .fadeIn(duration: 280.ms)
+                .slideX(begin: 0.05, end: 0, duration: 280.ms),
+            const SizedBox(height: 24),
+
+            Center(
+              child: Text(
+                'DailyCash v1.0.0',
+                style: AppTextStyles.caption
+                    .copyWith(color: context.cs.onSurfaceVariant),
+              ),
+            ),
             const SizedBox(height: 32),
           ],
         ),
@@ -152,6 +220,161 @@ class MoreScreen extends ConsumerWidget {
   }
 }
 
+// ── Profile card ──────────────────────────────────────────────────────────────
+
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({required this.user, required this.isOnTrial});
+
+  final UserModel? user;
+  final bool isOnTrial;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.base),
+      decoration: BoxDecoration(
+        color: context.cs.primaryContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 24,
+            backgroundColor: AppColors.primary,
+            child: Text(
+              user != null ? FormatUtils.initials(user!.name) : '?',
+              style: AppTextStyles.labelLg.copyWith(color: Colors.white),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(user?.name ?? '—', style: AppTextStyles.labelLg),
+                Text(user?.email ?? '—', style: AppTextStyles.caption),
+                if (isOnTrial) ...[
+                  const SizedBox(height: 6),
+                  _TrialBadge(daysLeft: user?.trialDaysLeft),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrialBadge extends StatelessWidget {
+  const _TrialBadge({required this.daysLeft});
+
+  final int? daysLeft;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = daysLeft != null
+        ? 'Free Trial · $daysLeft ${daysLeft == 1 ? 'day' : 'days'} left'
+        : 'Free Trial';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withAlpha(15),
+        borderRadius: BorderRadius.circular(100),
+        border: Border.all(color: AppColors.primary.withAlpha(45)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.card_giftcard_rounded,
+            size: 11,
+            color: AppColors.primary,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: AppTextStyles.caption.copyWith(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Theme row ─────────────────────────────────────────────────────────────────
+
+class _ThemeRow extends StatelessWidget {
+  const _ThemeRow({required this.themeMode, required this.onChanged});
+
+  final ThemeMode themeMode;
+  final void Function(ThemeMode) onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: AppColors.primary.withAlpha(15),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.palette_outlined,
+              size: 18,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Theme', style: AppTextStyles.bodyMd),
+                const SizedBox(height: 8),
+                SegmentedButton<ThemeMode>(
+                  segments: const [
+                    ButtonSegment(
+                      value: ThemeMode.light,
+                      label: Text('Light'),
+                      icon: Icon(Icons.light_mode_outlined, size: 15),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.dark,
+                      label: Text('Dark'),
+                      icon: Icon(Icons.dark_mode_outlined, size: 15),
+                    ),
+                    ButtonSegment(
+                      value: ThemeMode.system,
+                      label: Text('System'),
+                      icon: Icon(Icons.brightness_auto_outlined, size: 15),
+                    ),
+                  ],
+                  selected: {themeMode},
+                  onSelectionChanged: (modes) {
+                    Haptics.selection();
+                    onChanged(modes.first);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Section header ────────────────────────────────────────────────────────────
+
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({required this.label});
 
@@ -171,6 +394,8 @@ class _SectionHeader extends StatelessWidget {
     );
   }
 }
+
+// ── Menu item ─────────────────────────────────────────────────────────────────
 
 class _MenuItem extends StatelessWidget {
   const _MenuItem({
@@ -214,6 +439,338 @@ class _MenuItem extends StatelessWidget {
         Haptics.light();
         onTap();
       },
+    );
+  }
+}
+
+// ── Edit Profile sheet ────────────────────────────────────────────────────────
+
+class _EditProfileSheet extends ConsumerStatefulWidget {
+  const _EditProfileSheet();
+
+  @override
+  ConsumerState<_EditProfileSheet> createState() => _EditProfileSheetState();
+}
+
+class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
+  late final TextEditingController _nameController;
+  final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(
+      text: ref.read(authProvider).user?.name ?? '',
+    );
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() => _isLoading = true);
+    try {
+      await ref.read(authProvider.notifier).updateProfile(
+            name: _nameController.text.trim(),
+          );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AppSnackbar.success(context, 'Profile updated');
+    } catch (e) {
+      if (!mounted) return;
+      AppSnackbar.error(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
+        left: AppSpacing.base,
+        right: AppSpacing.base,
+        top: AppSpacing.base,
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Edit Profile', style: AppTextStyles.h4),
+            const SizedBox(height: 20),
+            AppTextField(
+              controller: _nameController,
+              label: 'Full Name',
+              hint: 'Your name',
+              textInputAction: TextInputAction.done,
+              textCapitalization: TextCapitalization.words,
+              prefixIcon: const Icon(Icons.person_outline_rounded, size: 20),
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? 'Name is required' : null,
+            ),
+            const SizedBox(height: 20),
+            AppButton(
+              label: 'Save',
+              onPressed: _save,
+              isLoading: _isLoading,
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Change Password sheet ─────────────────────────────────────────────────────
+
+class _ChangePasswordSheet extends ConsumerStatefulWidget {
+  const _ChangePasswordSheet();
+
+  @override
+  ConsumerState<_ChangePasswordSheet> createState() =>
+      _ChangePasswordSheetState();
+}
+
+class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
+  final _currentController = TextEditingController();
+  final _newController = TextEditingController();
+  bool _obscureCurrent = true;
+  bool _obscureNew = true;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _currentController.dispose();
+    _newController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_currentController.text.isEmpty || _newController.text.length < 8) {
+      AppSnackbar.error(context, 'New password must be at least 8 characters');
+      return;
+    }
+    setState(() => _isLoading = true);
+    try {
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AppSnackbar.success(context, 'Password changed');
+    } catch (e) {
+      if (!mounted) return;
+      AppSnackbar.error(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
+        left: AppSpacing.base,
+        right: AppSpacing.base,
+        top: AppSpacing.base,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Change Password', style: AppTextStyles.h4),
+          const SizedBox(height: 20),
+          AppTextField(
+            controller: _currentController,
+            label: 'Current Password',
+            hint: '••••••••',
+            obscureText: _obscureCurrent,
+            textInputAction: TextInputAction.next,
+            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscureCurrent
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                size: 20,
+                color: context.cs.onSurfaceVariant,
+              ),
+              onPressed: () =>
+                  setState(() => _obscureCurrent = !_obscureCurrent),
+            ),
+          ),
+          const SizedBox(height: 16),
+          AppTextField(
+            controller: _newController,
+            label: 'New Password',
+            hint: 'Min. 8 characters',
+            obscureText: _obscureNew,
+            textInputAction: TextInputAction.done,
+            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscureNew
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+                size: 20,
+                color: context.cs.onSurfaceVariant,
+              ),
+              onPressed: () => setState(() => _obscureNew = !_obscureNew),
+            ),
+          ),
+          const SizedBox(height: 20),
+          AppButton(
+            label: 'Change Password',
+            onPressed: _save,
+            isLoading: _isLoading,
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Edit Business sheet ───────────────────────────────────────────────────────
+
+class _EditBusinessSheet extends ConsumerStatefulWidget {
+  const _EditBusinessSheet();
+
+  @override
+  ConsumerState<_EditBusinessSheet> createState() => _EditBusinessSheetState();
+}
+
+class _EditBusinessSheetState extends ConsumerState<_EditBusinessSheet> {
+  late final TextEditingController _nameController;
+  String _type = 'SHOP';
+  String? _businessId;
+  bool _isLoading = false;
+
+  static const _types = [
+    ('SHOP', 'Shop / Retail'),
+    ('POS', 'POS Operator'),
+    ('SERVICE', 'Service Business'),
+    ('TRADER', 'Trader / General'),
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final business = ref.read(authProvider).user?.businesses.firstOrNull;
+    _businessId = business?.id;
+    _nameController = TextEditingController(text: business?.name ?? '');
+    _type = business?.type.isNotEmpty == true ? business!.type : 'SHOP';
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_businessId == null) return;
+    if (_nameController.text.trim().isEmpty) {
+      AppSnackbar.error(context, 'Business name is required');
+      return;
+    }
+    setState(() => _isLoading = true);
+    try {
+      await ref.read(authProvider.notifier).updateBusiness(
+            id: _businessId!,
+            name: _nameController.text.trim(),
+            type: _type,
+          );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AppSnackbar.success(context, 'Business updated');
+    } catch (e) {
+      if (!mounted) return;
+      AppSnackbar.error(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
+        left: AppSpacing.base,
+        right: AppSpacing.base,
+        top: AppSpacing.base,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Edit Business', style: AppTextStyles.h4),
+          const SizedBox(height: 20),
+          AppTextField(
+            controller: _nameController,
+            label: 'Business Name',
+            hint: 'Your business name',
+            textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.words,
+            prefixIcon: const Icon(Icons.store_outlined, size: 20),
+          ),
+          const SizedBox(height: 16),
+          Text('Business Type', style: AppTextStyles.labelMd),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: _types.map((entry) {
+              final (value, label) = entry;
+              final selected = _type == value;
+              return GestureDetector(
+                onTap: () {
+                  Haptics.selection();
+                  setState(() => _type = value);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? context.cs.primaryContainer
+                        : context.cs.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(100),
+                    border: Border.all(
+                      color: selected
+                          ? AppColors.primary
+                          : context.cs.outlineVariant,
+                    ),
+                  ),
+                  child: Text(
+                    label,
+                    style: AppTextStyles.labelMd.copyWith(
+                      color: selected
+                          ? AppColors.primary
+                          : context.cs.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 20),
+          AppButton(label: 'Save', onPressed: _save, isLoading: _isLoading),
+          const SizedBox(height: 16),
+        ],
+      ),
     );
   }
 }

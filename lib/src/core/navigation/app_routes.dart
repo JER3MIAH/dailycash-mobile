@@ -47,8 +47,4 @@ abstract final class AppRoutes {
   // ── Activity ──────────────────────────────────────────────────────────────
   static const String activity = '/home/more/activity';
 
-  // ── Settings ──────────────────────────────────────────────────────────────
-  static const String settings = '/home/more/settings';
-  static const String editProfile = '/home/more/settings/profile';
-  static const String subscription = '/home/more/settings/subscription';
 }

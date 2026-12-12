@@ -42,6 +42,12 @@ class UserModel {
 
   bool get hasSetupBusiness => businesses.isNotEmpty;
   bool get isAdmin => role == 'ADMIN';
+  bool get isOnTrial => subscription == null || subscription!.isTrial;
+  bool get hasTeamPlan =>
+      subscription != null &&
+      subscription!.isTeamPlan &&
+      subscription!.isActive;
+  int? get trialDaysLeft => subscription?.daysUntilExpiry;
 }
 
 class BusinessModel {
@@ -87,6 +93,14 @@ class SubscriptionModel {
   final DateTime? currentPeriodEnd;
 
   bool get isActive => status == 'ACTIVE';
+  bool get isTrial => status == 'TRIAL';
+  bool get isTeamPlan => plan == 'TEAM';
+
+  int? get daysUntilExpiry {
+    if (currentPeriodEnd == null) return null;
+    final days = currentPeriodEnd!.difference(DateTime.now()).inDays;
+    return days >= 0 ? days : 0;
+  }
 }
 
 class AuthResponse {

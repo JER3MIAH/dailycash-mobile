@@ -24,7 +24,6 @@ import 'package:dailycash/src/features/debts/data/models/debt_models.dart';
 import 'package:dailycash/src/features/debts/screens/record_payment_screen.dart';
 import 'package:dailycash/src/features/more/screens/activity_screen.dart';
 import 'package:dailycash/src/features/more/screens/referral_screen.dart';
-import 'package:dailycash/src/features/more/screens/settings_screen.dart';
 import 'package:dailycash/src/features/more/screens/staff_screen.dart';
 import 'package:dailycash/src/features/more/screens/wallet_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -208,10 +207,6 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'activity',
                     builder: (_, __) => const ActivityScreen(),
-                  ),
-                  GoRoute(
-                    path: 'settings',
-                    builder: (_, __) => const SettingsScreen(),
                   ),
                 ],
               ),
