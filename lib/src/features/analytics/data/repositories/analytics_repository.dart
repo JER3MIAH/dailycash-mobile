@@ -7,19 +7,9 @@ class AnalyticsRepository {
 
   final AnalyticsRemoteDatasource datasource;
 
-  Future<AnalyticsSummary> getSummary({String period = 'month'}) async {
+  Future<PeriodData> getPeriodData({required int days}) async {
     try {
-      return await datasource.getSummary(period: period);
-    } on AppException {
-      rethrow;
-    } catch (e) {
-      throw AppException(message: e.toString());
-    }
-  }
-
-  Future<AnalyticsChartResponse> getChart({String period = 'month'}) async {
-    try {
-      return await datasource.getChart(period: period);
+      return await datasource.getPeriodData(days: days);
     } on AppException {
       rethrow;
     } catch (e) {

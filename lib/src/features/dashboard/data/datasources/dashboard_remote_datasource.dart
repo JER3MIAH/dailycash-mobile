@@ -8,11 +8,15 @@ class DashboardRemoteDatasource {
 
   final ApiClient apiClient;
 
+  static String _fmtDate(DateTime dt) =>
+      '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+
   Future<DashboardSummary> getSummary() async {
-    final snapshotFuture = apiClient.get<AnalyticsSummary>(
-      ApiEndpoints.analyticsSnapshot,
-      queryParameters: {'period': 'day'},
-      parser: (json) => AnalyticsSummary.fromJson(json as Map<String, dynamic>),
+    final today = _fmtDate(DateTime.now());
+    final snapshotFuture = apiClient.get<PeriodData>(
+      ApiEndpoints.analyticsPeriod,
+      queryParameters: {'dateFrom': today, 'dateTo': today},
+      parser: (json) => PeriodData.fromJson(json as Map<String, dynamic>),
     );
 
     final txFuture = apiClient.get<List<RecentTransactionItem>>(
@@ -31,13 +35,13 @@ class DashboardRemoteDatasource {
     );
 
     final results = await Future.wait<dynamic>([snapshotFuture, txFuture]);
-    final snapshot = results[0] as AnalyticsSummary;
+    final snapshot = results[0] as PeriodData;
     final transactions = results[1] as List<RecentTransactionItem>;
 
     return DashboardSummary(
-      todayIn: snapshot.totalIncome,
-      todayOut: snapshot.totalExpense,
-      todayNet: snapshot.netBalance,
+      todayIn: snapshot.totalRevenue,
+      todayOut: snapshot.totalExpenses,
+      todayNet: snapshot.netProfit,
       recentTransactions: transactions,
     );
   }

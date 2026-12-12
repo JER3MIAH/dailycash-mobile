@@ -7,19 +7,17 @@ class AnalyticsRemoteDatasource {
 
   final ApiClient apiClient;
 
-  Future<AnalyticsSummary> getSummary({String period = 'month'}) =>
-      apiClient.get<AnalyticsSummary>(
-        ApiEndpoints.analyticsSnapshot,
-        queryParameters: {'period': period},
-        parser: (json) =>
-            AnalyticsSummary.fromJson(json as Map<String, dynamic>),
-      );
+  Future<PeriodData> getPeriodData({required int days}) {
+    final now = DateTime.now();
+    final toDate = _fmt(now);
+    final fromDate = _fmt(now.subtract(Duration(days: days)));
+    return apiClient.get<PeriodData>(
+      ApiEndpoints.analyticsPeriod,
+      queryParameters: {'dateFrom': fromDate, 'dateTo': toDate},
+      parser: (json) => PeriodData.fromJson(json as Map<String, dynamic>),
+    );
+  }
 
-  Future<AnalyticsChartResponse> getChart({String period = 'month'}) =>
-      apiClient.get<AnalyticsChartResponse>(
-        ApiEndpoints.analyticsPeriod,
-        queryParameters: {'period': period},
-        parser: (json) =>
-            AnalyticsChartResponse.fromJson(json as Map<String, dynamic>),
-      );
+  static String _fmt(DateTime dt) =>
+      '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
 }

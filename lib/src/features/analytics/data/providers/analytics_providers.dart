@@ -14,18 +14,10 @@ final analyticsRepositoryProvider = Provider<AnalyticsRepository>((ref) {
   );
 });
 
-// ── Period state ──────────────────────────────────────────────────────────────
+// Number of days for the selected period (7 / 30 / 90)
+final analyticsPeriodProvider = StateProvider<int>((ref) => 30);
 
-final analyticsPeriodProvider = StateProvider<String>((ref) => 'month');
-
-// ── Providers ─────────────────────────────────────────────────────────────────
-
-final analyticsSummaryProvider =
-    FutureProvider.autoDispose.family<AnalyticsSummary, String>((ref, period) {
-  return ref.read(analyticsRepositoryProvider).getSummary(period: period);
-});
-
-final analyticsChartProvider = FutureProvider.autoDispose
-    .family<AnalyticsChartResponse, String>((ref, period) {
-  return ref.read(analyticsRepositoryProvider).getChart(period: period);
+final analyticsPeriodDataProvider =
+    FutureProvider.autoDispose.family<PeriodData, int>((ref, days) {
+  return ref.read(analyticsRepositoryProvider).getPeriodData(days: days);
 });
