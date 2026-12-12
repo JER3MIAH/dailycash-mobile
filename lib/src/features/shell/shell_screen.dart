@@ -55,8 +55,11 @@ class ShellScreen extends ConsumerWidget {
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.wifi_off_rounded,
-                    color: Colors.white, size: 16),
+                const Icon(
+                  Icons.wifi_off_rounded,
+                  color: Colors.white,
+                  size: 16,
+                ),
                 const SizedBox(width: 10),
                 Text(
                   "You're offline • showing cached data",

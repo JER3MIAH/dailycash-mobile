@@ -158,7 +158,7 @@ class SettingsScreen extends ConsumerWidget {
                           selected: {themeMode},
                           onSelectionChanged: (modes) => ref
                               .read(themeModeProvider.notifier)
-                              .state = modes.first,
+                              .setMode(modes.first),
                         ),
                       ],
                     ),

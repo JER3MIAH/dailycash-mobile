@@ -98,11 +98,13 @@ class AuthNotifier extends Notifier<AuthState> {
       final response = await _repo.login(
         LoginRequest(email: email, password: password),
       );
+      // Tokens are now stored; fetch the full profile which includes businesses.
+      final user = await _repo.getMe() ?? response.user;
       state = AuthState(
-        status: response.user.hasSetupBusiness
+        status: user.hasSetupBusiness
             ? AuthStatus.authenticated
             : AuthStatus.setupRequired,
-        user: response.user,
+        user: user,
       );
     } catch (e) {
       state = AuthState(
@@ -136,11 +138,12 @@ class AuthNotifier extends Notifier<AuthState> {
     final response = await _repo.verifyOtp(
       VerifyOtpRequest(email: email, otp: otp),
     );
+    final user = await _repo.getMe() ?? response.user;
     state = AuthState(
-      status: response.user.hasSetupBusiness
+      status: user.hasSetupBusiness
           ? AuthStatus.authenticated
           : AuthStatus.setupRequired,
-      user: response.user,
+      user: user,
     );
   }
 

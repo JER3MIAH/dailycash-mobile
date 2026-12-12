@@ -44,6 +44,7 @@ class UserModel {
 
   bool get hasSetupBusiness => businesses.isNotEmpty;
   bool get isAdmin => role == 'ADMIN';
+  bool get isStaff => role == 'STAFF';
   bool get isOnTrial => subscription == null || subscription!.isTrial;
   bool get hasTeamPlan =>
       subscription != null &&
@@ -79,6 +80,8 @@ class SubscriptionModel {
     required this.plan,
     required this.status,
     this.currentPeriodEnd,
+    this.isAdminGranted = false,
+    this.isUnlimited = false,
   });
 
   factory SubscriptionModel.fromJson(Map<String, dynamic> json) =>
@@ -87,12 +90,22 @@ class SubscriptionModel {
         plan: parseToString(json['plan'], fallback: 'PRO'),
         status: parseToString(json['status'], fallback: 'ACTIVE'),
         currentPeriodEnd: parseToDateTime(json['currentPeriodEnd']),
+        isAdminGranted: json['isAdminGranted'] as bool? ?? false,
+        isUnlimited: json['isUnlimited'] as bool? ?? false,
       );
 
   final String id;
   final String plan;
   final String status;
   final DateTime? currentPeriodEnd;
+  final bool isAdminGranted;
+  final bool isUnlimited;
+
+  bool get adminGrantExpired =>
+      isAdminGranted &&
+      !isUnlimited &&
+      currentPeriodEnd != null &&
+      currentPeriodEnd!.isBefore(DateTime.now());
 
   bool get isActive => status == 'ACTIVE';
   bool get isTrial => status == 'TRIAL';

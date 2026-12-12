@@ -31,6 +31,7 @@ class MoreScreen extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
     final isOnTrial = user?.isOnTrial ?? false;
     final hasTeamPlan = user?.hasTeamPlan ?? false;
+    final isStaff = user?.isStaff ?? false;
 
     return Scaffold(
       appBar: AppBar(
@@ -46,6 +47,14 @@ class MoreScreen extends ConsumerWidget {
                 .animate()
                 .fadeIn(duration: 300.ms)
                 .slideY(begin: 0.1, end: 0, duration: 300.ms),
+            const SizedBox(height: 12),
+
+            // ── Subscription card ─────────────────────────────────────────
+            if (!isStaff)
+              _SubscriptionCard(user: user)
+                  .animate(delay: 20.ms)
+                  .fadeIn(duration: 300.ms)
+                  .slideY(begin: 0.08, end: 0, duration: 300.ms),
             const SizedBox(height: 24),
 
             // ── Business ──────────────────────────────────────────────────
@@ -123,16 +132,6 @@ class MoreScreen extends ConsumerWidget {
                   isScrollControlled: true,
                   useSafeArea: true,
                   builder: (_) => const _ChangePasswordSheet(),
-                ),
-              ),
-              _MenuItem(
-                icon: Icons.workspace_premium_outlined,
-                label: 'Subscription',
-                onTap: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  useSafeArea: true,
-                  builder: (_) => const _SubscriptionSheet(),
                 ),
               ),
             ]
@@ -791,6 +790,112 @@ class _EditBusinessSheetState extends ConsumerState<_EditBusinessSheet> {
   }
 }
 
+// ── Subscription card (always-visible on More screen) ─────────────────────────
+
+class _SubscriptionCard extends StatelessWidget {
+  const _SubscriptionCard({required this.user});
+
+  final UserModel? user;
+
+  @override
+  Widget build(BuildContext context) {
+    final sub = user?.subscription;
+    final planLabel = sub != null
+        ? '${sub.planDisplayName} — ${sub.planPrice}'
+        : 'No active plan';
+    final summaryText = _summaryText(sub);
+
+    return GestureDetector(
+      onTap: () {
+        Haptics.light();
+        showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          builder: (_) => const _SubscriptionSheet(),
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.base),
+        decoration: BoxDecoration(
+          color: context.cs.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: context.cs.outlineVariant),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withAlpha(15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.workspace_premium_outlined,
+                size: 20,
+                color: AppColors.primary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        'Subscription',
+                        style: AppTextStyles.labelMd,
+                      ),
+                      const Spacer(),
+                      if (sub != null) _StatusBadge(status: sub.status),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(planLabel, style: AppTextStyles.bodyMd),
+                  Text(
+                    summaryText,
+                    style: AppTextStyles.caption
+                        .copyWith(color: context.cs.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: context.cs.onSurfaceVariant,
+              size: 20,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _summaryText(SubscriptionModel? sub) {
+    if (sub == null) return 'Subscribe to unlock all features';
+    if (sub.isAdminGranted && !sub.adminGrantExpired) {
+      return sub.isUnlimited ? 'Unlimited access' : 'Platform granted';
+    }
+    if (sub.isTrial) {
+      final days = sub.daysUntilExpiry;
+      if (days == null || days == 0) return 'Trial ended';
+      return '$days ${days == 1 ? 'day' : 'days'} left';
+    }
+    if (sub.isCancelled) return 'No active plan';
+    if (sub.isCancelling && sub.currentPeriodEnd != null) {
+      return 'Access until ${FormatUtils.formatDate(sub.currentPeriodEnd!)}';
+    }
+    if (sub.isPastDue) return 'Payment failed';
+    if (sub.currentPeriodEnd != null) {
+      return 'Renews ${FormatUtils.formatDate(sub.currentPeriodEnd!)}';
+    }
+    return 'Active';
+  }
+}
+
 // ── Subscription sheet ────────────────────────────────────────────────────────
 
 class _SubscriptionSheet extends ConsumerStatefulWidget {
@@ -846,6 +951,7 @@ class _SubscriptionSheetState extends ConsumerState<_SubscriptionSheet> {
   @override
   Widget build(BuildContext context) {
     final sub = ref.watch(authProvider).user?.subscription;
+    final adminGrantExpired = sub?.adminGrantExpired ?? false;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -858,24 +964,12 @@ class _SubscriptionSheetState extends ConsumerState<_SubscriptionSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Center(
-            child: Container(
-              width: 36,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: AppSpacing.base),
-              decoration: BoxDecoration(
-                color: context.cs.outlineVariant,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ),
           Row(
             children: [
               Expanded(
                 child: Text('Subscription', style: AppTextStyles.h4),
               ),
-              if (sub != null)
-                _StatusBadge(status: sub.status),
+              if (sub != null) _StatusBadge(status: sub.status),
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -891,10 +985,10 @@ class _SubscriptionSheetState extends ConsumerState<_SubscriptionSheet> {
           const SizedBox(height: 14),
 
           // Renewal / expiry date
-          if (sub?.currentPeriodEnd != null) ...[
+          if (sub?.currentPeriodEnd != null && !sub!.isUnlimited) ...[
             _InfoRow(
               icon: Icons.calendar_today_outlined,
-              label: sub!.periodEndLabel ?? 'Date',
+              label: sub.periodEndLabel ?? 'Date',
               value: FormatUtils.formatDate(sub.currentPeriodEnd!),
             ),
             const SizedBox(height: 14),
@@ -934,7 +1028,7 @@ class _SubscriptionSheetState extends ConsumerState<_SubscriptionSheet> {
 
           const SizedBox(height: AppSpacing.sm),
 
-          // Actions
+          // Actions — match web logic exactly
           if (_needsSync)
             AppButton(
               label: 'Sync Subscription',
@@ -943,14 +1037,74 @@ class _SubscriptionSheetState extends ConsumerState<_SubscriptionSheet> {
               variant: AppButtonVariant.outlined,
               onPressed: _sync,
             )
+          // Admin granted (platform access)
           else if (sub != null &&
+              sub.isAdminGranted &&
+              !adminGrantExpired &&
+              (sub.isActive || sub.isPastDue || sub.isCancelling))
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFFBFDBFE)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.verified_user_outlined,
+                    size: 16,
+                    color: Color(0xFF1D4ED8),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      sub.isUnlimited
+                          ? 'You have unlimited access to this plan.'
+                          : 'Your access is active until ${FormatUtils.formatDate(sub.currentPeriodEnd!)}. After that, you\'ll need to subscribe.',
+                      style: AppTextStyles.caption.copyWith(
+                        color: const Color(0xFF1D4ED8),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          // Resume Plan (cancelling, not admin)
+          else if (sub != null && !sub.isAdminGranted && sub.isCancelling)
+            AppButton(
+              label: 'Resume Plan',
+              isLoading: _loadingManage,
+              icon: Icons.refresh_rounded,
+              variant: AppButtonVariant.outlined,
+              onPressed: _openManageUrl,
+            )
+          // Manage Subscription (active paid, not admin, not trial)
+          else if (sub != null &&
+              !sub.isAdminGranted &&
               !sub.isTrial &&
-              !sub.isCancelled)
+              !sub.isCancelled &&
+              !sub.isCancelling)
             AppButton(
               label: 'Manage Subscription',
               isLoading: _loadingManage,
               icon: Icons.open_in_new_rounded,
               variant: AppButtonVariant.outlined,
+              onPressed: _openManageUrl,
+            )
+          // Subscribe / Renew
+          else if (sub == null ||
+              sub.isCancelled ||
+              adminGrantExpired ||
+              (sub.isTrial && (sub.daysUntilExpiry ?? 1) == 0))
+            AppButton(
+              label: sub?.isTrial == true
+                  ? 'Subscribe to Continue'
+                  : 'Renew Subscription',
+              isLoading: _loadingManage,
+              icon: Icons.workspace_premium_outlined,
               onPressed: _openManageUrl,
             ),
         ],

@@ -115,17 +115,6 @@ class _TxDetailSheetState extends State<_TxDetailSheet> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // ── Handle ──────────────────────────────────────────────────
-        Container(
-          margin: const EdgeInsets.only(top: 10, bottom: 4),
-          width: 36,
-          height: 4,
-          decoration: BoxDecoration(
-            color: context.cs.outlineVariant,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-
         // ── Hero ────────────────────────────────────────────────────
         Container(
           width: double.infinity,

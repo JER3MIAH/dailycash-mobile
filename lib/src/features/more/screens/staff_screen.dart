@@ -298,19 +298,6 @@ class _InviteStaffSheetState extends ConsumerState<_InviteStaffSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // drag handle
-                Center(
-                  child: Container(
-                    width: 36,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: AppSpacing.base),
-                    decoration: BoxDecoration(
-                      color: context.cs.outlineVariant,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-
                 Text('Invite Staff', style: AppTextStyles.h4),
                 const SizedBox(height: 4),
                 Text(
@@ -573,12 +560,10 @@ class _ScopeOption extends StatelessWidget {
               height: 18,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color:
-                    selected ? AppColors.primary : Colors.transparent,
+                color: selected ? AppColors.primary : Colors.transparent,
                 border: Border.all(
-                  color: selected
-                      ? AppColors.primary
-                      : context.cs.outlineVariant,
+                  color:
+                      selected ? AppColors.primary : context.cs.outlineVariant,
                   width: 2,
                 ),
               ),
