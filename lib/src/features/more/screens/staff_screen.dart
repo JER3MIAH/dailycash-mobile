@@ -205,20 +205,35 @@ class _InviteStaffSheet extends ConsumerStatefulWidget {
 
 class _InviteStaffSheetState extends ConsumerState<_InviteStaffSheet> {
   final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
-  String _role = 'STAFF';
+
+  // Default state matches web defaults
+  String _contactAccess = 'none';
+  String _txAccess = 'manage';
+  String _txScope = 'own';
+
   bool _loading = false;
   String? _error;
 
-  static const _roles = [
-    ('STAFF', 'Staff'),
-    ('MANAGER', 'Manager'),
-  ];
-
   @override
   void dispose() {
+    _nameCtrl.dispose();
     _emailCtrl.dispose();
     super.dispose();
+  }
+
+  List<String> _buildPermissions() {
+    final perms = <String>[];
+    if (_contactAccess == 'view') perms.add('contacts:view');
+    if (_contactAccess == 'manage') perms.add('contacts:manage');
+    if (_txAccess == 'view') perms.add('transactions:view');
+    if (_txAccess == 'manage') perms.add('transactions:manage');
+    if (_txAccess != 'none') {
+      if (_txScope == 'staff') perms.add('transactions:scope:staff');
+      if (_txScope == 'all') perms.add('transactions:scope:all');
+    }
+    return perms;
   }
 
   Future<void> _submit() async {
@@ -231,7 +246,11 @@ class _InviteStaffSheetState extends ConsumerState<_InviteStaffSheet> {
       final client = ref.read(apiClientProvider);
       await client.post<void>(
         ApiEndpoints.staffInvite,
-        data: {'email': _emailCtrl.text.trim(), 'role': _role},
+        data: {
+          'name': _nameCtrl.text.trim(),
+          'email': _emailCtrl.text.trim(),
+          'permissions': _buildPermissions(),
+        },
       );
       if (mounted) {
         Navigator.of(context).pop();
@@ -239,7 +258,7 @@ class _InviteStaffSheetState extends ConsumerState<_InviteStaffSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Invite sent to ${_emailCtrl.text.trim()}',
+              'Invitation sent to ${_emailCtrl.text.trim()}',
               style: AppTextStyles.caption.copyWith(color: Colors.white),
             ),
             backgroundColor: AppColors.income,
@@ -259,121 +278,330 @@ class _InviteStaffSheetState extends ConsumerState<_InviteStaffSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding:
+          EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
         decoration: BoxDecoration(
           color: context.cs.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.base,
-          AppSpacing.base,
-          AppSpacing.base,
-          AppSpacing.xl,
-        ),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: AppSpacing.base),
-                  decoration: BoxDecoration(
-                    color: context.cs.outlineVariant,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              Text('Invite Staff', style: AppTextStyles.h4),
-              const SizedBox(height: 4),
-              Text(
-                'Send an invite link to their email address',
-                style: AppTextStyles.bodyMd
-                    .copyWith(color: context.cs.onSurfaceVariant),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              TextFormField(
-                controller: _emailCtrl,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.done,
-                decoration: const InputDecoration(
-                  labelText: 'Email address',
-                  hintText: 'staff@example.com',
-                  prefixIcon: Icon(Icons.email_outlined),
-                ),
-                validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'Email is required';
-                  if (!v.contains('@') || !v.contains('.')) {
-                    return 'Enter a valid email';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppSpacing.base),
-              Text('Role', style: AppTextStyles.labelMd),
-              const SizedBox(height: 10),
-              Row(
-                children: _roles.map((r) {
-                  final selected = _role == r.$1;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 10),
-                    child: GestureDetector(
-                      onTap: () {
-                        Haptics.selection();
-                        setState(() => _role = r.$1);
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? AppColors.primary
-                              : context.cs.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(100),
-                          border: Border.all(
-                            color: selected
-                                ? AppColors.primary
-                                : context.cs.outlineVariant,
-                          ),
-                        ),
-                        child: Text(
-                          r.$2,
-                          style: AppTextStyles.labelMd.copyWith(
-                            color: selected
-                                ? Colors.white
-                                : context.cs.onSurface,
-                          ),
-                        ),
-                      ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.base,
+            AppSpacing.base,
+            AppSpacing.base,
+            AppSpacing.xl,
+          ),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // drag handle
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: AppSpacing.base),
+                    decoration: BoxDecoration(
+                      color: context.cs.outlineVariant,
+                      borderRadius: BorderRadius.circular(2),
                     ),
-                  );
-                }).toList(),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: AppSpacing.base),
-                Text(
-                  _error!,
-                  style: AppTextStyles.caption.copyWith(
-                    color: context.cs.error,
                   ),
+                ),
+
+                Text('Invite Staff', style: AppTextStyles.h4),
+                const SizedBox(height: 4),
+                Text(
+                  "They'll receive an email with a link to join",
+                  style: AppTextStyles.bodyMd
+                      .copyWith(color: context.cs.onSurfaceVariant),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+
+                // ── Fields ───────────────────────────────────────────────
+                TextFormField(
+                  controller: _nameCtrl,
+                  keyboardType: TextInputType.name,
+                  textInputAction: TextInputAction.next,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    labelText: 'Full name',
+                    hintText: 'e.g. Amaka Obi',
+                    prefixIcon: Icon(Icons.person_outline_rounded),
+                  ),
+                  validator: (v) {
+                    if (v == null || v.trim().length < 2) {
+                      return 'Name is required';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.base),
+                TextFormField(
+                  controller: _emailCtrl,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.done,
+                  decoration: const InputDecoration(
+                    labelText: 'Email address',
+                    hintText: 'staff@example.com',
+                    prefixIcon: Icon(Icons.email_outlined),
+                  ),
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) {
+                      return 'Email is required';
+                    }
+                    if (!v.contains('@') || !v.contains('.')) {
+                      return 'Invalid email address';
+                    }
+                    return null;
+                  },
+                ),
+
+                // ── Permissions ──────────────────────────────────────────
+                const SizedBox(height: AppSpacing.xl),
+                Text(
+                  'PERMISSIONS',
+                  style: AppTextStyles.caption.copyWith(
+                    color: context.cs.onSurfaceVariant,
+                    letterSpacing: 1,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.base),
+
+                _PermissionRow(
+                  label: 'Contacts',
+                  value: _contactAccess,
+                  onChanged: (v) {
+                    Haptics.selection();
+                    setState(() => _contactAccess = v);
+                  },
+                ),
+                const SizedBox(height: 14),
+                _PermissionRow(
+                  label: 'Transactions & Debts',
+                  value: _txAccess,
+                  onChanged: (v) {
+                    Haptics.selection();
+                    setState(() {
+                      _txAccess = v;
+                      if (v == 'none') _txScope = 'own';
+                    });
+                  },
+                ),
+
+                // ── Visibility scope (only when tx access is not none) ──
+                if (_txAccess != 'none') ...[
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
+                    'VISIBILITY',
+                    style: AppTextStyles.caption.copyWith(
+                      color: context.cs.onSurfaceVariant,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.base),
+                  _ScopeOption(
+                    value: 'own',
+                    selected: _txScope == 'own',
+                    label: 'Own transactions only',
+                    description:
+                        'Only sees transactions they personally recorded',
+                    onTap: () {
+                      Haptics.selection();
+                      setState(() => _txScope = 'own');
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  _ScopeOption(
+                    value: 'staff',
+                    selected: _txScope == 'staff',
+                    label: 'All staff transactions',
+                    description:
+                        "Sees transactions from all staff, but not the owner's",
+                    onTap: () {
+                      Haptics.selection();
+                      setState(() => _txScope = 'staff');
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  _ScopeOption(
+                    value: 'all',
+                    selected: _txScope == 'all',
+                    label: 'Full business view',
+                    description:
+                        'Sees all transactions including owner. Also unlocks analytics',
+                    onTap: () {
+                      Haptics.selection();
+                      setState(() => _txScope = 'all');
+                    },
+                  ),
+                ],
+
+                if (_error != null) ...[
+                  const SizedBox(height: AppSpacing.base),
+                  Text(
+                    _error!,
+                    style:
+                        AppTextStyles.caption.copyWith(color: context.cs.error),
+                  ),
+                ],
+
+                const SizedBox(height: AppSpacing.xl),
+                AppButton(
+                  label: 'Send Invite',
+                  isLoading: _loading,
+                  icon: Icons.send_outlined,
+                  onPressed: _submit,
                 ),
               ],
-              const SizedBox(height: AppSpacing.xl),
-              AppButton(
-                label: 'Send Invite',
-                isLoading: _loading,
-                icon: Icons.send_outlined,
-                onPressed: _submit,
-              ),
-            ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Permission row ────────────────────────────────────────────────────────────
+
+class _PermissionRow extends StatelessWidget {
+  const _PermissionRow({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final String value; // 'none' | 'view' | 'manage'
+  final void Function(String) onChanged;
+
+  static const _options = [
+    ('none', 'No access'),
+    ('view', 'View only'),
+    ('manage', 'Manage'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppTextStyles.labelMd),
+        const SizedBox(height: 8),
+        Row(
+          children: _options.map((opt) {
+            final selected = value == opt.$1;
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: GestureDetector(
+                  onTap: () => onChanged(opt.$1),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 150),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? AppColors.primary
+                          : context.cs.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: selected
+                            ? AppColors.primary
+                            : context.cs.outlineVariant,
+                      ),
+                    ),
+                    child: Text(
+                      opt.$2,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.caption.copyWith(
+                        color: selected ? Colors.white : context.cs.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Scope option ──────────────────────────────────────────────────────────────
+
+class _ScopeOption extends StatelessWidget {
+  const _ScopeOption({
+    required this.value,
+    required this.selected,
+    required this.label,
+    required this.description,
+    required this.onTap,
+  });
+
+  final String value;
+  final bool selected;
+  final String label;
+  final String description;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: selected
+              ? AppColors.primary.withAlpha(12)
+              : context.cs.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected ? AppColors.primary : context.cs.outlineVariant,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color:
+                    selected ? AppColors.primary : Colors.transparent,
+                border: Border.all(
+                  color: selected
+                      ? AppColors.primary
+                      : context.cs.outlineVariant,
+                  width: 2,
+                ),
+              ),
+              child: selected
+                  ? const Icon(Icons.check, size: 11, color: Colors.white)
+                  : null,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: AppTextStyles.labelMd),
+                  Text(
+                    description,
+                    style: AppTextStyles.caption.copyWith(
+                      color: context.cs.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
